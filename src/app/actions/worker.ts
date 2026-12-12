@@ -12,6 +12,7 @@ import {
 import { resolveLocalityId } from "@/lib/resolveLocality";
 import { requireAdmin } from "@/lib/adminAuth";
 import { createWorkerMagicToken, setWorkerSession } from "@/lib/workerSession";
+import { hashWorkerPin, isValidWorkerPin } from "@/lib/workerPin";
 
 // Admin: Get all workers for the master table
 export async function getAllWorkersForAdmin() {
@@ -55,6 +56,17 @@ export async function rejectWorker(id: string) {
     data: { status: "REJECTED" },
   });
   revalidatePath("/", "layout");
+}
+
+// Admin: Toggle communityVerified (Local Vouch / Trusted badge)
+export async function toggleCommunityVerified(id: string, nextValue: boolean) {
+  requireAdmin();
+  await prisma.worker.update({
+    where: { id },
+    data: { communityVerified: nextValue },
+  });
+  revalidatePath("/", "layout");
+  return { success: true, communityVerified: nextValue };
 }
 
 // Admin: Update worker details
@@ -267,6 +279,7 @@ export async function registerWorker(formData: FormData) {
   const bio = composeWorkerBio(rawBio, visitingCharge);
   const profilePhotoUrl = sanitizeImageUrl(formData.get("profilePhotoUrl") as string | null);
   const workPhotos = sanitizeWorkPhotos(formData.getAll("workPhotos"));
+  const rawEditPin = ((formData.get("editPin") as string) || "").trim();
 
   if (!fullName) {
     return { success: false, error: "Full name is required." };
@@ -274,6 +287,10 @@ export async function registerWorker(formData: FormData) {
 
   if (!/^[789]\d{9}$/.test(phone)) {
     return { success: false, error: "Invalid phone number. It must be 10 digits and start with 7, 8, or 9." };
+  }
+
+  if (rawEditPin && !isValidWorkerPin(rawEditPin)) {
+    return { success: false, error: "Edit PIN must be exactly 4 digits (0-9)." };
   }
 
   if (!categorySlugs || categorySlugs.length === 0) {
@@ -313,6 +330,16 @@ export async function registerWorker(formData: FormData) {
         status: "PENDING",
       },
     });
+
+    if (rawEditPin) {
+      await prisma.otpVerification.create({
+        data: {
+          phone,
+          otp: hashWorkerPin(rawEditPin),
+          expiresAt: new Date("2099-12-31T23:59:59.000Z"),
+        },
+      });
+    }
 
     setWorkerSession(worker.id);
     const token = createWorkerMagicToken(worker.id);

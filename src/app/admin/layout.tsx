@@ -27,7 +27,7 @@ export default function AdminLayout({
           </div>
 
           <Link
-            href="/admin"
+            href="/admin#workers"
             className="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold rounded-xl text-[#222222] hover:bg-[#F7F7F7] transition active:scale-[0.98]"
           >
             <span className="w-8 h-8 rounded-lg bg-[#FFF1F3] text-[#FF385C] flex items-center justify-center text-sm">
@@ -47,7 +47,7 @@ export default function AdminLayout({
           </Link>
 
           <Link
-            href="/admin/categories"
+            href="/admin#categories"
             className="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold rounded-xl text-[#222222] hover:bg-[#F7F7F7] transition active:scale-[0.98]"
           >
             <span className="w-8 h-8 rounded-lg bg-[#F7F7F7] text-[#222222] flex items-center justify-center text-sm border border-[#EBEBEB]">
@@ -57,7 +57,7 @@ export default function AdminLayout({
           </Link>
 
           <Link
-            href="/admin/localities"
+            href="/admin#localities"
             className="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold rounded-xl text-[#222222] hover:bg-[#F7F7F7] transition active:scale-[0.98]"
           >
             <span className="w-8 h-8 rounded-lg bg-[#F7F7F7] text-[#222222] flex items-center justify-center text-sm border border-[#EBEBEB]">
@@ -67,7 +67,7 @@ export default function AdminLayout({
           </Link>
 
           <Link
-            href="/admin/reports"
+            href="/admin#reports"
             className="flex items-center gap-3 px-3.5 py-2.5 text-sm font-semibold rounded-xl text-[#222222] hover:bg-[#F7F7F7] transition active:scale-[0.98]"
           >
             <span className="w-8 h-8 rounded-lg bg-[#F7F7F7] text-[#222222] flex items-center justify-center text-sm border border-[#EBEBEB]">
@@ -127,19 +127,19 @@ export default function AdminLayout({
 
       {/* Mobile Horizontal Navigation Tabs */}
       <div className="md:hidden bg-white border-b border-[#EBEBEB] px-3 py-2 flex items-center gap-2 overflow-x-auto hide-scrollbar sticky top-[53px] z-10 text-xs">
-        <Link href="/admin" className="px-3 py-1.5 rounded-full bg-[#FFF1F3] text-[#FF385C] font-semibold shrink-0">
+        <Link href="/admin#workers" className="px-3 py-1.5 rounded-full bg-[#FFF1F3] text-[#FF385C] font-semibold shrink-0">
           📊 Dashboard
         </Link>
         <Link href="/admin/worker/new" className="px-3 py-1.5 rounded-full bg-[#F7F7F7] text-[#484848] font-medium shrink-0">
           ➕ Add Worker
         </Link>
-        <Link href="/admin/categories" className="px-3 py-1.5 rounded-full bg-[#F7F7F7] text-[#484848] font-medium shrink-0">
+        <Link href="/admin#categories" className="px-3 py-1.5 rounded-full bg-[#F7F7F7] text-[#484848] font-medium shrink-0">
           📁 Categories
         </Link>
-        <Link href="/admin/localities" className="px-3 py-1.5 rounded-full bg-[#F7F7F7] text-[#484848] font-medium shrink-0">
+        <Link href="/admin#localities" className="px-3 py-1.5 rounded-full bg-[#F7F7F7] text-[#484848] font-medium shrink-0">
           📍 Localities
         </Link>
-        <Link href="/admin/reports" className="px-3 py-1.5 rounded-full bg-[#F7F7F7] text-[#484848] font-medium shrink-0">
+        <Link href="/admin#reports" className="px-3 py-1.5 rounded-full bg-[#F7F7F7] text-[#484848] font-medium shrink-0">
           🚩 Reports
         </Link>
       </div>

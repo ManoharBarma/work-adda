@@ -1,12 +1,23 @@
 "use client";
 
-import { useTransition, useState, useMemo } from "react";
-import { approveWorker, rejectWorker, deleteWorker } from "@/app/actions/worker";
+import { useTransition, useState, useMemo, useEffect, useCallback } from "react";
+import {
+  approveWorker,
+  rejectWorker,
+  deleteWorker,
+  toggleCommunityVerified,
+} from "@/app/actions/worker";
 import {
   dismissEditLinkRequest,
   generateWorkerEditLink,
 } from "@/app/actions/workerPortal";
+import { AdminModuleTab, fetchAdminModuleTab } from "@/app/actions/adminModules";
+import CategoryClient from "@/app/admin/categories/CategoryClient";
+import LocalityClient from "@/app/admin/localities/LocalityClient";
+import ReportsClient from "@/app/admin/reports/ReportsClient";
 import Link from "next/link";
+
+type AdminTab = "workers" | AdminModuleTab;
 
 interface EditLinkRequestItem {
   requestId: string;
@@ -22,16 +33,31 @@ export default function AdminClient({
   initialWorkers,
   metrics,
   initialEditRequests = [],
+  moduleCounts = { categoriesCount: 0, localitiesCount: 0, openReportsCount: 0 },
 }: {
   initialWorkers: any[];
   metrics: any;
   initialEditRequests?: EditLinkRequestItem[];
+  moduleCounts?: {
+    categoriesCount: number;
+    localitiesCount: number;
+    openReportsCount: number;
+  };
 }) {
   const [workers, setWorkers] = useState(initialWorkers);
   const [editRequests, setEditRequests] = useState<EditLinkRequestItem[]>(initialEditRequests);
   const [activeCount, setActiveCount] = useState(metrics.active);
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
+
+  // Single-page shell tab & JIT cached modules
+  const [activeTab, setActiveTab] = useState<AdminTab>("workers");
+  const [loadedModules, setLoadedModules] = useState<{
+    categories?: any[];
+    localities?: any[];
+    reports?: any[];
+  }>({});
+  const [loadingModule, setLoadingModule] = useState<AdminModuleTab | null>(null);
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState("");
@@ -56,6 +82,60 @@ export default function AdminClient({
   const showMessage = (msg: string) => {
     setMessage(msg);
     setTimeout(() => setMessage(null), 3000);
+  };
+
+  const loadModule = useCallback(
+    async (tab: AdminModuleTab, force = false) => {
+      if (!force && loadedModules[tab]) return;
+      setLoadingModule(tab);
+      try {
+        const data = await fetchAdminModuleTab(tab);
+        setLoadedModules((prev) => ({ ...prev, [tab]: data }));
+      } catch {
+        showMessage(`⚠️ Could not load ${tab}.`);
+      } finally {
+        setLoadingModule(null);
+      }
+    },
+    [loadedModules]
+  );
+
+  const switchTab = useCallback(
+    (tab: AdminTab) => {
+      setActiveTab(tab);
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `#${tab}`);
+      }
+      if (tab !== "workers") {
+        void loadModule(tab);
+      }
+    },
+    [loadModule]
+  );
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const h = window.location.hash.replace(/^#/, "");
+      if (h === "categories" || h === "localities" || h === "reports" || h === "workers") {
+        setActiveTab(h);
+        if (h !== "workers") void loadModule(h);
+      }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [loadModule]);
+
+  const handleToggleTrust = (id: string, name: string, current: boolean) => {
+    startTransition(async () => {
+      await toggleCommunityVerified(id, !current);
+      setWorkers((prev: any[]) =>
+        prev.map((w) => (w.id === id ? { ...w, communityVerified: !current } : w))
+      );
+      showMessage(
+        !current ? `★ ${name} marked Community Trusted!` : `Removed Trusted badge from ${name}.`
+      );
+    });
   };
 
   const handleApprove = (id: string, name: string) => {
@@ -158,19 +238,92 @@ export default function AdminClient({
         </div>
       )}
 
-      {/* Top Banner & Quick Add */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-6 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#222222] tracking-tight">Platform Analytics & Directory</h2>
-          <p className="text-xs sm:text-sm text-[#717171] mt-0.5">Manage workers, approvals, and monitor consumer interactions</p>
+      {/* Top Banner & Single-Page Module Switcher */}
+      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#222222] tracking-tight">Platform Analytics & Directory</h2>
+            <p className="text-xs sm:text-sm text-[#717171] mt-0.5">Instant 0ms switching across workers, trades, areas & reports</p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {activeTab !== "workers" && (
+              <button
+                type="button"
+                onClick={() => void loadModule(activeTab, true)}
+                className="bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] px-3.5 py-2.5 rounded-full text-xs font-bold transition"
+              >
+                ↻ Sync Live
+              </button>
+            )}
+            <Link
+              href="/admin/worker/new"
+              className="inline-flex items-center gap-2 bg-[#FF385C] hover:bg-[#E00B41] active:bg-[#D7043A] text-white px-5 py-2.5 rounded-full font-semibold text-sm shadow-[0_2px_8px_rgba(255,56,92,0.25)] transition active:scale-95"
+            >
+              <span>➕</span> Add New Worker
+            </Link>
+          </div>
         </div>
-        <Link
-          href="/admin/worker/new"
-          className="inline-flex items-center gap-2 bg-[#FF385C] hover:bg-[#E00B41] active:bg-[#D7043A] text-white px-5 py-2.5 rounded-full font-semibold text-sm shadow-[0_2px_8px_rgba(255,56,92,0.25)] transition active:scale-95 shrink-0"
-        >
-          <span>➕</span> Add New Worker
-        </Link>
+
+        {/* 0ms Tab Switcher Strip */}
+        <div className="flex flex-wrap gap-2 pt-2 border-t border-[#F0F0F0]">
+          {[
+            { id: "workers" as const, label: `👥 Workers (${workers.length})` },
+            { id: "categories" as const, label: `📁 Categories (${moduleCounts.categoriesCount})` },
+            { id: "localities" as const, label: `📍 Localities (${moduleCounts.localitiesCount})` },
+            { id: "reports" as const, label: `🚩 Reports (${moduleCounts.openReportsCount} open)` },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => switchTab(t.id)}
+              className={`px-4 py-2 rounded-full text-xs font-bold border transition-all active:scale-95 ${
+                activeTab === t.id
+                  ? "bg-[#222222] text-white border-[#222222] shadow-xs"
+                  : "bg-[#F7F7F7] text-[#484848] border-[#EBEBEB] hover:border-[#222222]"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {/* JIT Sub-Modules */}
+      {activeTab === "categories" && (
+        loadingModule === "categories" && !loadedModules.categories ? (
+          <div className="bg-white rounded-2xl border border-[#EBEBEB] p-8 space-y-3">
+            <div className="skeleton h-6 w-48 rounded" />
+            <div className="skeleton h-32 w-full rounded-xl" />
+          </div>
+        ) : (
+          <CategoryClient initialCategories={loadedModules.categories || []} />
+        )
+      )}
+
+      {activeTab === "localities" && (
+        loadingModule === "localities" && !loadedModules.localities ? (
+          <div className="bg-white rounded-2xl border border-[#EBEBEB] p-8 space-y-3">
+            <div className="skeleton h-6 w-48 rounded" />
+            <div className="skeleton h-32 w-full rounded-xl" />
+          </div>
+        ) : (
+          <LocalityClient initialLocalities={loadedModules.localities || []} />
+        )
+      )}
+
+      {activeTab === "reports" && (
+        loadingModule === "reports" && !loadedModules.reports ? (
+          <div className="bg-white rounded-2xl border border-[#EBEBEB] p-8 space-y-3">
+            <div className="skeleton h-6 w-48 rounded" />
+            <div className="skeleton h-32 w-full rounded-xl" />
+          </div>
+        ) : (
+          <ReportsClient initialReports={loadedModules.reports || []} />
+        )
+      )}
+
+      {activeTab === "workers" && (
+        <>
 
       {/* Pending Worker Edit Link Requests */}
       {editRequests.length > 0 && (
@@ -463,6 +616,25 @@ export default function AdminClient({
                         )}
                         <button
                           type="button"
+                          onClick={() =>
+                            handleToggleTrust(
+                              worker.id,
+                              worker.fullName,
+                              Boolean(worker.communityVerified)
+                            )
+                          }
+                          disabled={isPending}
+                          className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition disabled:opacity-50 ${
+                            worker.communityVerified
+                              ? "bg-[#FFF1F3] text-[#FF385C] border-[#FFCCD5]"
+                              : "bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#717171] border-[#EBEBEB]"
+                          }`}
+                          title="Toggle Local Vouch / Community Trusted badge"
+                        >
+                          {worker.communityVerified ? "★ Trusted" : "☆ Trust"}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => handleGenerateEditLink(worker.id)}
                           disabled={isPending}
                           className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-full text-xs font-semibold transition disabled:opacity-50"
@@ -492,6 +664,8 @@ export default function AdminClient({
           </div>
         </div>
       </div>
+        </>
+      )}
 
       {/* Magic Edit Link Modal */}
       {editLinkModal && (

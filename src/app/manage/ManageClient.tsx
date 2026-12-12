@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+  checkWorkerPortalAccount,
   getOwnEditLinkPath,
+  loginWithWorkerPin,
   logoutWorker,
   requestFreeMagicLink,
   requestWorkerOtp,
+  setOwnWorkerPin,
   toggleOwnVisibility,
   updateOwnWorkerProfile,
   verifyWorkerOtp,
@@ -33,6 +36,8 @@ interface ManageClientProps {
   expiredError?: boolean;
 }
 
+type AuthStep = "PHONE" | "PIN" | "LEGACY_LINK" | "OTP";
+
 export default function ManageClient({
   initialWorker,
   localities,
@@ -43,43 +48,129 @@ export default function ManageClient({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  // OTP Login state
-  const [step, setStep] = useState<"PHONE" | "OTP">("PHONE");
+  // Auth flow state
+  const [step, setStep] = useState<AuthStep>("PHONE");
   const [phone, setPhone] = useState("");
+  const [pin, setPin] = useState("");
   const [otp, setOtp] = useState("");
+  const [foundWorkerName, setFoundWorkerName] = useState<string>("");
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [notRegisteredError, setNotRegisteredError] = useState(false);
+  const [notRegistered, setNotRegistered] = useState(false);
   const [linkRequestSent, setLinkRequestSent] = useState<{
     workerName: string;
     phone: string;
   } | null>(null);
-  const [savingOwnLink, setSavingOwnLink] = useState(false);
-  const [ownLinkMessage, setOwnLinkMessage] = useState<string | null>(null);
 
   // Dashboard state
   const [worker, setWorker] = useState(initialWorker);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [newPin, setNewPin] = useState("");
+  const [pinSavedMsg, setPinSavedMsg] = useState<string | null>(null);
+  const [savingOwnLink, setSavingOwnLink] = useState(false);
+  const [ownLinkMessage, setOwnLinkMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setWorker(initialWorker);
   }, [initialWorker]);
 
-  const handleRequestMagicLink = (e: React.FormEvent) => {
+  const cleanPhone = phone.replace(/\D/g, "").slice(-10);
+  const cleanSupport = supportWhatsapp.replace(/\D/g, "").slice(-10);
+
+  const handleCheckPhone = (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    setNotRegisteredError(false);
+    setNotRegistered(false);
+    setLinkRequestSent(null);
     startTransition(async () => {
-      const res = await requestFreeMagicLink(phone);
+      const res = await checkWorkerPortalAccount(cleanPhone);
+      if (!res.success) {
+        setAuthError(res.error || "Enter a valid mobile number.");
+        return;
+      }
+      if (!res.exists) {
+        setNotRegistered(true);
+        setAuthError(`No profile found for +91 ${cleanPhone}. Register free in 1 minute!`);
+        return;
+      }
+      setFoundWorkerName(res.workerName || "Worker");
+      if (res.hasPin) {
+        setStep("PIN");
+      } else {
+        setStep("LEGACY_LINK");
+      }
+    });
+  };
+
+  const handlePinLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    startTransition(async () => {
+      const res = await loginWithWorkerPin(cleanPhone, pin);
+      if (res.success) {
+        router.refresh();
+      } else {
+        setAuthError(res.error || "Incorrect PIN.");
+      }
+    });
+  };
+
+  const handleRequestMagicLink = () => {
+    setAuthError(null);
+    startTransition(async () => {
+      const res = await requestFreeMagicLink(cleanPhone);
       if (res.success) {
         setLinkRequestSent({
-          workerName: res.workerName || "Worker",
-          phone: phone.replace(/\D/g, "").slice(-10),
+          workerName: res.workerName || foundWorkerName || "Worker",
+          phone: cleanPhone,
         });
       } else {
         setAuthError(res.error || "Could not submit edit link request.");
-        setNotRegisteredError(Boolean((res as { notRegistered?: boolean }).notRegistered));
+        setNotRegistered(Boolean((res as { notRegistered?: boolean }).notRegistered));
+      }
+    });
+  };
+
+  const handleRequestOtp = () => {
+    setAuthError(null);
+    setDevOtpHint(null);
+    startTransition(async () => {
+      const res = await requestWorkerOtp(cleanPhone);
+      if (res.success) {
+        if (res.devOtp) setDevOtpHint(res.devOtp);
+        setStep("OTP");
+      } else {
+        setAuthError(res.error || "Could not send OTP.");
+      }
+    });
+  };
+
+  const handleVerifyOtp = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    startTransition(async () => {
+      const res = await verifyWorkerOtp(cleanPhone, otp);
+      if (res.success) {
+        router.refresh();
+      } else {
+        setAuthError(res.error || "Invalid OTP.");
+      }
+    });
+  };
+
+  const handleSavePin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPinSavedMsg(null);
+    setSaveError(null);
+    startTransition(async () => {
+      const res = await setOwnWorkerPin(newPin);
+      if (res.success) {
+        setWorker((prev: typeof worker) => (prev ? { ...prev, hasPin: true } : prev));
+        setNewPin("");
+        setPinSavedMsg("✅ 4-digit PIN saved! Use Phone + PIN anytime for instant login.");
+      } else {
+        setSaveError(res.error || "Could not save PIN.");
       }
     });
   };
@@ -95,7 +186,7 @@ export default function ManageClient({
         try {
           await navigator.clipboard.writeText(fullUrl);
         } catch {
-          // Ignore clipboard errors
+          // Ignore clipboard failures
         }
         window.open(`https://wa.me/?text=${encodeURIComponent(waText)}`, "_blank", "noopener,noreferrer");
         setOwnLinkMessage("✓ Edit link copied! Save it in your WhatsApp.");
@@ -105,41 +196,13 @@ export default function ManageClient({
     }
   };
 
-  const handleRequestOtp = (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    setDevOtpHint(null);
-    startTransition(async () => {
-      const res = await requestWorkerOtp(phone);
-      if (res.success) {
-        if (res.devOtp) setDevOtpHint(res.devOtp);
-        setStep("OTP");
-      } else {
-        setAuthError(res.error || "Could not send OTP.");
-      }
-    });
-  };
-
-  const handleVerifyOtp = (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError(null);
-    startTransition(async () => {
-      const res = await verifyWorkerOtp(phone, otp);
-      if (res.success) {
-        router.refresh();
-      } else {
-        setAuthError(res.error || "Invalid OTP.");
-      }
-    });
-  };
-
   const handleSaveProfile = (formData: FormData) => {
     setSaveMessage(null);
     setSaveError(null);
     startTransition(async () => {
       const res = await updateOwnWorkerProfile(formData);
       if (res.success) {
-        setSaveMessage("✅ Profile updated successfully! (ప్రొఫైల్ అప్‌డేట్ చేయబడింది)");
+        setSaveMessage("✅ Profile updated! (ప్రొఫైల్ అప్‌డేట్ చేయబడింది)");
         router.refresh();
       } else {
         setSaveError(res.error || "Could not save changes.");
@@ -170,48 +233,45 @@ export default function ManageClient({
       await logoutWorker();
       setWorker(null);
       setStep("PHONE");
+      setPin("");
       setOtp("");
       router.refresh();
     });
   };
 
   if (!worker) {
-    const cleanPhone = phone.replace(/\D/g, "").slice(-10);
-    const cleanSupport = supportWhatsapp.replace(/\D/g, "").slice(-10);
     const requestText = cleanPhone
       ? `Hi Work Adda Admin, please send my profile edit link for +91 ${cleanPhone}.`
       : "Hi Work Adda Admin, please send my profile edit link.";
 
     return (
-      <div className="max-w-md mx-auto px-4 mt-8">
+      <div className="max-w-md mx-auto px-4 mt-7">
         <div className="bg-white border border-[#EBEBEB] rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)] space-y-5">
           <div className="text-center">
             <div className="w-14 h-14 bg-[#FFF1F3] text-[#FF385C] rounded-full flex items-center justify-center text-2xl mx-auto mb-3 border border-[#FFCCD5]">
               🔐
             </div>
             <h2 className="text-lg font-bold text-[#222222]">
-              Manage Your Worker Profile
+              Worker Self-Service Portal
             </h2>
             <p className="text-xs text-[#717171] mt-1">
-              {smsOtpEnabled
-                ? "మీ ప్రొఫైల్‌ను మార్చడానికి మొబైల్ నంబర్‌తో లాగిన్ అవ్వండి"
-                : "మీ ప్రొఫైల్‌ను మార్చడానికి అడ్మిన్ నుండి ఎడిట్ లింక్ పొందండి"}
+              కార్మికుల ప్రొఫైల్ మార్పులు — 100% ఉచితం
             </p>
           </div>
 
           {expiredError && (
             <div className="bg-amber-50 text-amber-800 border border-amber-200 rounded-xl p-3 text-xs font-semibold">
-              ⚠️ This edit link is invalid or has expired. Please request a fresh link below.
+              ⚠️ This edit link expired. Enter your mobile number below to log in with PIN or request a fresh link.
             </div>
           )}
 
           {authError && (
             <div className="bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] rounded-xl p-3 text-xs font-semibold space-y-2">
               <p>⚠️ {authError}</p>
-              {notRegisteredError && (
+              {notRegistered && (
                 <Link
                   href="/register"
-                  className="inline-block bg-[#FF385C] text-white px-3.5 py-1.5 rounded-full text-[11px] font-bold"
+                  className="inline-block bg-[#FF385C] text-white px-4 py-1.5 rounded-full text-[11px] font-bold"
                 >
                   Register Profile Free →
                 </Link>
@@ -225,15 +285,107 @@ export default function ManageClient({
             </div>
           )}
 
-          {!smsOtpEnabled ? (
+          {step === "PHONE" && (
+            <form onSubmit={handleCheckPhone} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                  Registered Mobile Number (మీ మొబైల్ నంబర్)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">
+                    +91
+                  </span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    required
+                    maxLength={10}
+                    pattern="^[789]\d{9}$"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                    placeholder="10-digit mobile number"
+                    className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isPending}
+                className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
+              >
+                {isPending ? "Checking..." : "Continue →"}
+              </button>
+            </form>
+          )}
+
+          {step === "PIN" && (
+            <form onSubmit={handlePinLogin} className="space-y-4">
+              <div className="bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl p-3 text-xs text-[#484848]">
+                Welcome back, <strong className="text-[#222222]">{foundWorkerName}</strong> (+91 {cleanPhone})
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                  Enter Your 4-Digit Edit PIN (4-అంకెల పిన్)
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  required
+                  autoFocus
+                  maxLength={4}
+                  pattern="^\d{4}$"
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                  placeholder="••••"
+                  className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-center text-xl font-mono tracking-[0.6em] text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isPending}
+                className="w-full bg-[#222222] hover:bg-black text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
+              >
+                {isPending ? "Verifying..." : "Unlock My Profile ✓"}
+              </button>
+
+              <div className="flex items-center justify-between text-xs pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep("PHONE");
+                    setPin("");
+                    setAuthError(null);
+                  }}
+                  className="font-semibold text-[#717171] hover:text-[#222222]"
+                >
+                  ← Change number
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthError(null);
+                    setStep("LEGACY_LINK");
+                  }}
+                  className="font-bold text-[#FF385C] hover:underline"
+                >
+                  Forgot PIN?
+                </button>
+              </div>
+            </form>
+          )}
+
+          {step === "LEGACY_LINK" && (
             linkRequestSent ? (
               <div className="space-y-4 text-center">
                 <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl p-4 space-y-1.5">
                   <p className="text-sm font-bold text-[#008A05]">
-                    ✅ Request Sent for {linkRequestSent.workerName}!
+                    ✅ Edit Link Requested for {linkRequestSent.workerName}!
                   </p>
                   <p className="text-xs text-[#484848] leading-relaxed">
-                    Your 1-tap private edit link request for <strong>+91 {linkRequestSent.phone}</strong> is live with Work Adda Admin. We will send your WhatsApp edit link to your number shortly (100% free).
+                    Your request for <strong>+91 {linkRequestSent.phone}</strong> is queued with Work Adda Admin. Once you open your WhatsApp link, you can set a <strong>4-digit PIN</strong> for instant login next time!
                   </p>
                 </div>
 
@@ -251,87 +403,60 @@ export default function ManageClient({
                 <button
                   type="button"
                   onClick={() => {
+                    setStep("PHONE");
                     setLinkRequestSent(null);
                     setAuthError(null);
                   }}
                   className="w-full text-xs font-semibold text-[#717171] hover:text-[#222222] py-1"
                 >
-                  ← Check another mobile number
+                  ← Back
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleRequestMagicLink} className="space-y-4">
+              <div className="space-y-4">
                 <div className="bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl p-3.5 text-xs text-[#484848] leading-relaxed">
-                  Enter your registered mobile number to request a free <strong>1-tap WhatsApp edit link</strong> (valid 30 days, no password needed).
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#222222] mb-1.5">
-                    Your Registered Mobile Number (మీ మొబైల్ నంబర్)
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">
-                      +91
-                    </span>
-                    <input
-                      type="tel"
-                      required
-                      pattern="^[789]\d{9}$"
-                      title="Enter your 10-digit mobile number starting with 7, 8, or 9"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="10-digit mobile number"
-                      className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
-                    />
-                  </div>
+                  Hi <strong>{foundWorkerName}</strong> (+91 {cleanPhone}) — request a free <strong>1-tap WhatsApp edit link</strong> from Work Adda Admin (valid 30 days). Once inside, set your 4-digit PIN for instant future logins!
                 </div>
 
                 <button
-                  type="submit"
+                  type="button"
                   disabled={isPending}
+                  onClick={handleRequestMagicLink}
                   className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
                 >
-                  {isPending
-                    ? "Sending Request..."
-                    : "Request 1-Tap WhatsApp Edit Link"}
+                  {isPending ? "Sending Request..." : "Request 1-Tap WhatsApp Edit Link"}
                 </button>
-              </form>
-            )
-          ) : step === "PHONE" ? (
-            <form onSubmit={handleRequestOtp} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-[#222222] mb-1.5">
-                  Registered Mobile Number (నమోదైన మొబైల్ నంబర్)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">
-                    +91
-                  </span>
-                  <input
-                    type="tel"
-                    required
-                    pattern="^[789]\d{9}$"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="10-digit mobile number"
-                    className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
-                  />
-                </div>
-              </div>
 
-              <button
-                type="submit"
-                disabled={isPending}
-                className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
-              >
-                {isPending ? "Sending OTP..." : "Send OTP (ఓటీపీ పంపండి)"}
-              </button>
-            </form>
-          ) : (
+                {smsOtpEnabled && (
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={handleRequestOtp}
+                    className="w-full bg-[#222222] hover:bg-black text-white py-3 rounded-full font-bold text-xs shadow transition active:scale-95 disabled:opacity-60"
+                  >
+                    Or Verify via SMS OTP
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep("PHONE");
+                    setAuthError(null);
+                  }}
+                  className="w-full text-xs font-semibold text-[#717171] hover:text-[#222222] py-1"
+                >
+                  ← Change mobile number
+                </button>
+              </div>
+            )
+          )}
+
+          {step === "OTP" && (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-[#222222] mb-1.5">
-                  Enter 6-Digit OTP sent to +91 {phone}
+                  Enter 6-Digit OTP sent to +91 {cleanPhone}
                 </label>
                 <input
                   type="text"
@@ -381,6 +506,11 @@ export default function ManageClient({
 
   const { visitingCharge, cleanBio } = parseWorkerBio(worker.bio);
   const canToggleVisibility = worker.status === "APPROVED" || worker.status === "INACTIVE";
+  const hasPhoto = Boolean(worker.profilePhotoUrl);
+  const hasWorkPhotos = Array.isArray(worker.workPhotos) && worker.workPhotos.length > 0;
+  const hasRate = Boolean(visitingCharge);
+  const hasPin = Boolean(worker.hasPin);
+  const completedSteps = [hasPhoto, hasWorkPhotos, hasRate, hasPin].filter(Boolean).length;
 
   return (
     <div className="max-w-lg mx-auto px-4 mt-5 space-y-4">
@@ -428,7 +558,7 @@ export default function ManageClient({
                 href={`/worker/${worker.slug}`}
                 className="text-xs font-semibold text-[#FF385C] hover:underline"
               >
-                View Public Profile ↗
+                View Profile ↗
               </Link>
             )}
           </div>
@@ -452,7 +582,7 @@ export default function ManageClient({
         )}
 
         {/* Quick Analytics */}
-        <div className="grid grid-cols-3 gap-2 pt-2">
+        <div className="grid grid-cols-3 gap-2 pt-1">
           <div className="bg-[#F7F7F7] rounded-xl p-2.5 text-center border border-[#EBEBEB]">
             <span className="text-base font-extrabold text-[#222222] block">
               {worker.profileViews || 0}
@@ -473,6 +603,28 @@ export default function ManageClient({
           </div>
         </div>
 
+        {/* Profile Completeness Strip */}
+        <div className="bg-[#FAFAFA] border border-[#EBEBEB] rounded-xl p-3 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-[#222222]">Profile Strength</span>
+            <span className="font-bold text-[#FF385C]">{completedSteps}/4 Ready</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+            <span className={hasPhoto ? "text-[#008A05] font-semibold" : "text-[#717171]"}>
+              {hasPhoto ? "✓" : "○"} Profile Photo
+            </span>
+            <span className={hasWorkPhotos ? "text-[#008A05] font-semibold" : "text-[#717171]"}>
+              {hasWorkPhotos ? "✓" : "○"} Work Photos
+            </span>
+            <span className={hasRate ? "text-[#008A05] font-semibold" : "text-[#717171]"}>
+              {hasRate ? "✓" : "○"} Starting Rate
+            </span>
+            <span className={hasPin ? "text-[#008A05] font-semibold" : "text-[#FF385C] font-semibold"}>
+              {hasPin ? "✓" : "○"} 4-Digit Edit PIN
+            </span>
+          </div>
+        </div>
+
         {worker.status === "APPROVED" && (
           <VisitingCardDownload
             fullName={worker.fullName}
@@ -488,7 +640,7 @@ export default function ManageClient({
           />
         )}
 
-        <div className="pt-1">
+        <div>
           <button
             type="button"
             onClick={handleSaveOwnEditLink}
@@ -505,6 +657,54 @@ export default function ManageClient({
         </div>
       </div>
 
+      {/* 4-Digit Edit PIN Card */}
+      <form
+        onSubmit={handleSavePin}
+        className={`border rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-3 ${
+          hasPin
+            ? "bg-white border-[#EBEBEB]"
+            : "bg-[#FFF1F3] border-[#FFCCD5]"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold text-[#222222]">
+              {hasPin ? "Change 4-Digit Edit PIN" : "🔑 Set Your 4-Digit Edit PIN"}
+            </h3>
+            <p className="text-[11px] text-[#717171]">
+              Log in anytime with Phone + PIN — 100% free, no admin wait.
+            </p>
+          </div>
+        </div>
+
+        {pinSavedMsg && (
+          <div className="bg-[#ECFDF5] text-[#008A05] border border-[#A7F3D0] rounded-xl p-2.5 text-xs font-semibold">
+            {pinSavedMsg}
+          </div>
+        )}
+
+        <div className="flex gap-2">
+          <input
+            type="password"
+            inputMode="numeric"
+            required
+            maxLength={4}
+            pattern="^\d{4}$"
+            value={newPin}
+            onChange={(e) => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            placeholder="4 digits"
+            className="w-32 bg-white border border-[#EBEBEB] rounded-xl px-3 py-2.5 text-center text-sm font-mono tracking-[0.4em] text-[#222222] focus:outline-none focus:border-[#FF385C]"
+          />
+          <button
+            type="submit"
+            disabled={isPending}
+            className="flex-1 bg-[#222222] hover:bg-black text-white rounded-xl font-bold text-xs px-4 py-2.5 transition active:scale-95 disabled:opacity-60"
+          >
+            {hasPin ? "Update PIN" : "Save 4-Digit PIN"}
+          </button>
+        </div>
+      </form>
+
       {/* Edit Form */}
       <form
         action={handleSaveProfile}
@@ -519,6 +719,7 @@ export default function ManageClient({
             {saveMessage}
           </div>
         )}
+
         {saveError && (
           <div className="bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] rounded-xl p-3 text-xs font-semibold">
             ⚠️ {saveError}
@@ -527,7 +728,7 @@ export default function ManageClient({
 
         <div>
           <label className="block text-xs font-bold text-[#222222] mb-1.5">
-            Full Name <span className="text-[#FF385C]">*</span>
+            Full Name (పేరు)
           </label>
           <input
             name="fullName"
@@ -559,17 +760,16 @@ export default function ManageClient({
             type="tel"
             pattern="^[789]\d{9}$"
             defaultValue={worker.whatsappPhone || worker.phone}
-            className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] font-mono focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+            className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
           />
         </div>
 
         <div>
           <label className="block text-xs font-bold text-[#222222] mb-1.5">
-            Locality in Sircilla (ప్రాంతం)
+            Area in Sircilla (ప్రాంతం)
           </label>
           <select
             name="locality"
-            required
             defaultValue={worker.localityId}
             className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] bg-white focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
           >
@@ -595,8 +795,8 @@ export default function ManageClient({
           <input
             name="experience"
             type="number"
-            min="0"
-            defaultValue={worker.experienceYears || 0}
+            min={0}
+            defaultValue={worker.experienceYears}
             className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
           />
         </div>
@@ -615,16 +815,15 @@ export default function ManageClient({
           />
         </div>
 
-        <ProfilePhotoField initialUrl={worker.profilePhotoUrl} />
+        <ProfilePhotoField initialUrl={worker.profilePhotoUrl || ""} />
         <WorkPhotosField
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          initialUrls={worker.workPhotos?.map((wp: any) => wp.photoUrl) || []}
+          initialUrls={(worker.workPhotos || []).map((p: { photoUrl: string }) => p.photoUrl)}
         />
 
         <button
           type="submit"
           disabled={isPending}
-          className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
+          className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow-md transition active:scale-95 disabled:opacity-60"
         >
           {isPending ? "Saving..." : "Save Changes (మార్పులు సేవ్ చేయండి)"}
         </button>

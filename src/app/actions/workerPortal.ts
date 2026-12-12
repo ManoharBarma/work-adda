@@ -13,8 +13,17 @@ import { requireAdmin } from "@/lib/adminAuth";
 import { resolveLocalityId } from "@/lib/resolveLocality";
 import { sanitizeImageUrl, sanitizeWorkPhotos } from "@/lib/imageValidation";
 import { composeWorkerBio } from "@/lib/workerBio";
+import {
+  hashWorkerPin,
+  isValidWorkerPin,
+  LINK_REQUEST_MARKER,
+  PIN_FAIL_MARKER,
+  PIN_STORAGE_PREFIX,
+  verifyWorkerPin,
+} from "@/lib/workerPin";
 
 const PHONE_REGEX = /^[789]\d{9}$/;
+const PIN_LOCK_EXPIRY = new Date("2099-12-31T23:59:59.000Z");
 
 export async function requestWorkerOtp(phoneInput: string) {
   const phone = phoneInput.replace(/\D/g, "").slice(-10);
@@ -40,7 +49,15 @@ export async function requestWorkerOtp(phoneInput: string) {
   // Rate limit: max 3 OTP requests in 10 minutes per phone
   const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
   const recentCount = await prisma.otpVerification.count({
-    where: { phone, createdAt: { gte: tenMinutesAgo } },
+    where: {
+      phone,
+      createdAt: { gte: tenMinutesAgo },
+      NOT: [
+        { otp: { startsWith: PIN_STORAGE_PREFIX } },
+        { otp: LINK_REQUEST_MARKER },
+        { otp: PIN_FAIL_MARKER },
+      ],
+    },
   });
 
   if (recentCount >= 3) {
@@ -133,7 +150,12 @@ export async function verifyWorkerOtp(phoneInput: string, otpInput: string) {
     return { success: false, error: "Worker account not found." };
   }
 
-  await prisma.otpVerification.deleteMany({ where: { phone } });
+  await prisma.otpVerification.deleteMany({
+    where: {
+      phone,
+      NOT: [{ otp: { startsWith: PIN_STORAGE_PREFIX } }],
+    },
+  });
   await prisma.worker.update({
     where: { id: worker.id },
     data: { mobileVerified: true },
@@ -144,11 +166,165 @@ export async function verifyWorkerOtp(phoneInput: string, otpInput: string) {
   return { success: true };
 }
 
+export async function checkWorkerPortalAccount(phoneInput: string) {
+  const phone = phoneInput.replace(/\D/g, "").slice(-10);
+  if (!PHONE_REGEX.test(phone)) {
+    return {
+      success: false,
+      error: "Enter a valid 10-digit mobile number starting with 7, 8, or 9.",
+    };
+  }
+
+  const worker = await prisma.worker.findUnique({
+    where: { phone },
+    select: { id: true, fullName: true },
+  });
+
+  if (!worker) {
+    return { success: true, exists: false, hasPin: false };
+  }
+
+  const pinRecord = await prisma.otpVerification.findFirst({
+    where: {
+      phone,
+      otp: { startsWith: PIN_STORAGE_PREFIX },
+    },
+    select: { id: true },
+  });
+
+  return {
+    success: true,
+    exists: true,
+    hasPin: Boolean(pinRecord),
+    workerName: worker.fullName,
+  };
+}
+
+export async function loginWithWorkerPin(phoneInput: string, pinInput: string) {
+  const phone = phoneInput.replace(/\D/g, "").slice(-10);
+  const pin = pinInput.trim();
+
+  if (!PHONE_REGEX.test(phone) || !isValidWorkerPin(pin)) {
+    return {
+      success: false,
+      error: "Enter a valid 10-digit mobile number and 4-digit PIN.",
+    };
+  }
+
+  const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
+  const failedAttempts = await prisma.otpVerification.count({
+    where: {
+      phone,
+      otp: PIN_FAIL_MARKER,
+      createdAt: { gte: fifteenMinutesAgo },
+    },
+  });
+
+  if (failedAttempts >= 5) {
+    return {
+      success: false,
+      locked: true,
+      error: "Too many wrong PIN attempts. Wait 15 minutes or request a 1-tap WhatsApp link.",
+    };
+  }
+
+  const [worker, pinRecord] = await Promise.all([
+    prisma.worker.findUnique({
+      where: { phone },
+      select: { id: true },
+    }),
+    prisma.otpVerification.findFirst({
+      where: {
+        phone,
+        otp: { startsWith: PIN_STORAGE_PREFIX },
+      },
+      orderBy: { createdAt: "desc" },
+      select: { otp: true },
+    }),
+  ]);
+
+  if (!worker || !pinRecord) {
+    return {
+      success: false,
+      noPin: Boolean(worker && !pinRecord),
+      error: worker
+        ? "No 4-digit PIN set for this number yet. Request a 1-tap WhatsApp edit link below."
+        : "No worker profile found for this number.",
+    };
+  }
+
+  if (!verifyWorkerPin(pin, pinRecord.otp)) {
+    await prisma.otpVerification.create({
+      data: {
+        phone,
+        otp: PIN_FAIL_MARKER,
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+      },
+    });
+    return {
+      success: false,
+      error: "Incorrect 4-digit PIN. Please check and try again.",
+    };
+  }
+
+  await prisma.otpVerification.deleteMany({
+    where: { phone, otp: PIN_FAIL_MARKER },
+  });
+
+  setWorkerSession(worker.id);
+  revalidatePath("/manage");
+  return { success: true };
+}
+
+export async function setOwnWorkerPin(pinInput: string) {
+  const workerId = getWorkerSessionId();
+  if (!workerId) {
+    return { success: false, error: "Session expired. Please log in again." };
+  }
+
+  const pin = pinInput.trim();
+  if (!isValidWorkerPin(pin)) {
+    return { success: false, error: "PIN must be exactly 4 digits (0-9)." };
+  }
+
+  const worker = await prisma.worker.findUnique({
+    where: { id: workerId },
+    select: { phone: true },
+  });
+
+  if (!worker) {
+    return { success: false, error: "Worker not found." };
+  }
+
+  const hashed = hashWorkerPin(pin);
+  await prisma.$transaction([
+    prisma.otpVerification.deleteMany({
+      where: {
+        phone: worker.phone,
+        OR: [
+          { otp: { startsWith: PIN_STORAGE_PREFIX } },
+          { otp: PIN_FAIL_MARKER },
+        ],
+      },
+    }),
+    prisma.otpVerification.create({
+      data: {
+        phone: worker.phone,
+        otp: hashed,
+        expiresAt: PIN_LOCK_EXPIRY,
+      },
+    }),
+  ]);
+
+  revalidatePath("/manage");
+  return { success: true };
+}
+
 export async function getLoggedInWorker() {
   const workerId = getWorkerSessionId();
   if (!workerId) return null;
 
-  return await prisma.worker.findUnique({
+  const worker = await prisma.worker.findUnique({
     where: { id: workerId },
     include: {
       locality: true,
@@ -156,6 +332,21 @@ export async function getLoggedInWorker() {
       workPhotos: { orderBy: { createdAt: "asc" } },
     },
   });
+
+  if (!worker) return null;
+
+  const pinRecord = await prisma.otpVerification.findFirst({
+    where: {
+      phone: worker.phone,
+      otp: { startsWith: PIN_STORAGE_PREFIX },
+    },
+    select: { id: true },
+  });
+
+  return {
+    ...worker,
+    hasPin: Boolean(pinRecord),
+  };
 }
 
 export async function updateOwnWorkerProfile(formData: FormData) {

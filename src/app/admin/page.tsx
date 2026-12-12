@@ -1,17 +1,18 @@
 import { getAllWorkersForAdmin, getAnalyticsMetrics } from "@/app/actions/worker";
 import { getPendingEditLinkRequestsForAdmin } from "@/app/actions/workerPortal";
+import { getAdminModuleCounts } from "@/app/actions/adminModules";
 import AdminClient from "./AdminClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  const [allWorkers, metrics, editLinkRequests] = await Promise.all([
+  const [allWorkers, metrics, editLinkRequests, moduleCounts] = await Promise.all([
     getAllWorkersForAdmin(),
     getAnalyticsMetrics(),
     getPendingEditLinkRequestsForAdmin(),
+    getAdminModuleCounts(),
   ]);
 
-  // Next.js cannot pass Date objects directly to Client Components, so we stringify/parse
   const safeWorkers = JSON.parse(JSON.stringify(allWorkers));
   const safeEditRequests = JSON.parse(JSON.stringify(editLinkRequests));
 
@@ -20,6 +21,7 @@ export default async function AdminPage() {
       initialWorkers={safeWorkers}
       metrics={metrics}
       initialEditRequests={safeEditRequests}
+      moduleCounts={moduleCounts}
     />
   );
 }

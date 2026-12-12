@@ -5,6 +5,8 @@ import { useState, useTransition } from "react";
 import { registerWorker } from "@/app/actions/worker";
 import { ProfilePhotoField, WorkPhotosField } from "@/components/ImageUpload";
 import VisitingChargeField from "@/components/VisitingChargeField";
+import LanguageToggle from "@/components/LanguageToggle";
+import { pickBilingualText, useLanguageMode } from "@/lib/i18n";
 import {
   ALL_SIRCILLA_NAME_EN,
   ALL_SIRCILLA_NAME_TE,
@@ -12,39 +14,98 @@ import {
   isAllSircillaLocality,
 } from "@/lib/locality";
 
+const PHONE_REGEX = /^[789]\d{9}$/;
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export default function RegisterForm({ categories, localities }: { categories: any[], localities: any[] }) {
+export default function RegisterForm({ categories, localities }: { categories: any[]; localities: any[] }) {
+  const [lang] = useLanguageMode();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [submitted, setSubmitted] = useState(false);
   const [editLinkUrl, setEditLinkUrl] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  // Step 1 fields
   const [fullName, setFullName] = useState("");
   const [fullNameTelugu, setFullNameTelugu] = useState("");
-  
+  const [phone, setPhone] = useState("");
+  const [selectedSlugs, setSelectedSlugs] = useState<string[]>([]);
+
+  // Step 2 fields
   const [selectedLocalityId, setSelectedLocalityId] = useState("");
   const [customLocality, setCustomLocality] = useState("");
   const [customLocalityTelugu, setCustomLocalityTelugu] = useState("");
 
-  const isOtherLocality = localities.find(l => l.id === selectedLocalityId)?.nameEnglish === "Other (Not Listed)";
+  // Step 3 fields
+  const [editPin, setEditPin] = useState("");
+
+  const isOtherLocality =
+    localities.find((l) => l.id === selectedLocalityId)?.nameEnglish === "Other (Not Listed)";
   const hasAllSircilla = localities.some(isAllSircillaLocality);
+
+  const toggleCategory = (slug: string) => {
+    setSelectedSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
+    );
+  };
 
   const handleNameBlur = async (text: string, setter: (val: string) => void) => {
     if (!text.trim()) return;
     try {
-      const response = await fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(text)}&itc=te-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8`);
+      const response = await fetch(
+        `https://inputtools.google.com/request?text=${encodeURIComponent(text)}&itc=te-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8`
+      );
       const data = await response.json();
-      if (data[0] === 'SUCCESS') {
+      if (data[0] === "SUCCESS") {
         setter(data[1][0][1][0]);
       }
-    } catch (err) {
-      console.error("Translation error", err);
+    } catch {
+      // Ignore optional transliteration failure
+    }
+  };
+
+  const goNext = () => {
+    setErrorMsg(null);
+    if (step === 1) {
+      if (!fullName.trim()) {
+        setErrorMsg("Please enter your full name.");
+        return;
+      }
+      if (!PHONE_REGEX.test(phone.trim())) {
+        setErrorMsg("Enter a valid 10-digit mobile number starting with 7, 8, or 9.");
+        return;
+      }
+      if (selectedSlugs.length === 0) {
+        setErrorMsg("Select at least one service category.");
+        return;
+      }
+      setStep(2);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (step === 2) {
+      if (!selectedLocalityId) {
+        setErrorMsg("Please select your area in Sircilla.");
+        return;
+      }
+      if (isOtherLocality && (!customLocality.trim() || !customLocalityTelugu.trim())) {
+        setErrorMsg("Enter your area name in both English and Telugu.");
+        return;
+      }
+      setStep(3);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const handleSubmit = async (formData: FormData) => {
     setErrorMsg(null);
+    if (!/^\d{4}$/.test(editPin.trim())) {
+      setErrorMsg("Please choose a 4-digit Edit PIN (4 numbers) so you can log in anytime for free.");
+      return;
+    }
+
     startTransition(async () => {
       try {
         const res = await registerWorker(formData);
@@ -56,7 +117,6 @@ export default function RegisterForm({ categories, localities }: { categories: a
           }
           setSubmitted(true);
         }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
         setErrorMsg(err.message || "An unexpected error occurred.");
       }
@@ -76,14 +136,16 @@ export default function RegisterForm({ categories, localities }: { categories: a
           </div>
           <div>
             <h1 className="text-xl font-bold text-[#222222] mb-1">
-              Registration Submitted!
+              {lang === "te" ? "నమోదు పూర్తయింది!" : "Registration Submitted!"}
             </h1>
-            <p className="text-sm text-[#717171] font-medium">
-              (నమోదు విజయవంతంగా పూర్తయింది!)
-            </p>
+            {lang === "both" && (
+              <p className="text-xs text-[#717171] font-medium">
+                నమోదు విజయవంతంగా పూర్తయింది!
+              </p>
+            )}
           </div>
           <p className="text-xs text-[#484848] leading-relaxed">
-            Our local team will verify and activate your profile within 24 hours. You are already signed in to manage your profile anytime!
+            Your profile is queued for quick verification (within 24 hrs). You are already signed in with your <strong>4-digit PIN</strong> to edit anytime!
           </p>
 
           <div className="space-y-2.5 pt-1">
@@ -102,7 +164,7 @@ export default function RegisterForm({ categories, localities }: { categories: a
                   rel="noopener noreferrer"
                   className="block w-full bg-[#25D366] hover:bg-[#20BA5A] text-white py-3 rounded-full font-bold text-xs shadow transition-all active:scale-95"
                 >
-                  Save Edit Link to My WhatsApp
+                  Save Backup Link to My WhatsApp
                 </a>
                 <button
                   type="button"
@@ -117,7 +179,7 @@ export default function RegisterForm({ categories, localities }: { categories: a
                   }}
                   className="w-full bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] py-2.5 rounded-full font-semibold text-xs transition-all"
                 >
-                  {copiedLink ? "✓ Edit Link Copied!" : "Copy Private Edit Link"}
+                  {copiedLink ? "✓ Backup Link Copied!" : "Copy Backup Edit Link"}
                 </button>
               </>
             )}
@@ -126,7 +188,7 @@ export default function RegisterForm({ categories, localities }: { categories: a
               href="/"
               className="block w-full bg-[#222222] hover:bg-black text-white py-3 rounded-full font-semibold text-xs shadow transition-all active:scale-95"
             >
-              Back to Home (హోమ్‌కి వెళ్ళండి)
+              Back to Home
             </Link>
           </div>
         </div>
@@ -136,34 +198,58 @@ export default function RegisterForm({ categories, localities }: { categories: a
 
   return (
     <main className="min-h-screen bg-[#F7F7F7] pb-24">
-      {/* Airbnb-style Header */}
-      <div className="bg-white border-b border-[#EBEBEB] sticky top-0 z-30 px-4 py-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
-        <div className="max-w-lg mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link 
-              href="/" 
-              className="w-10 h-10 rounded-full border border-[#EBEBEB] flex items-center justify-center hover:bg-[#F7F7F7] active:scale-95 transition-all text-[#222222]"
+      {/* Header */}
+      <div className="bg-white border-b border-[#EBEBEB] sticky top-0 z-30 px-4 py-3 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+        <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              href="/"
+              className="w-10 h-10 rounded-full border border-[#EBEBEB] flex items-center justify-center hover:bg-[#F7F7F7] active:scale-95 transition-all text-[#222222] shrink-0"
               aria-label="Back to home"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M15 19l-7-7 7-7" />
               </svg>
             </Link>
-            <div>
-              <h1 className="text-lg font-bold text-[#222222] tracking-tight">Worker Registration</h1>
-              <p className="text-xs text-[#717171]">కార్మికుల నమోదు - 100% ఉచితం</p>
+            <div className="min-w-0">
+              <h1 className="text-base font-bold text-[#222222] tracking-tight truncate">
+                {lang === "te" ? "కార్మికుల ఉచిత నమోదు" : "Join Work Adda"}
+              </h1>
+              <p className="text-[11px] text-[#717171]">
+                Step {step} of 3 • 100% Free
+              </p>
             </div>
           </div>
 
-          <span className="text-xs font-bold text-[#FF385C] bg-[#FFF1F3] px-2.5 py-1 rounded-full border border-[#FFCCD5]">
-            Free
-          </span>
+          <LanguageToggle variant="light" />
+        </div>
+
+        {/* 3-Step Visual Progress Bar */}
+        <div className="max-w-lg mx-auto mt-3 grid grid-cols-3 gap-1.5">
+          {[1, 2, 3].map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => {
+                if (s < step) {
+                  setErrorMsg(null);
+                  setStep(s as 1 | 2 | 3);
+                }
+              }}
+              aria-label={`Step ${s}`}
+              className={`h-1.5 rounded-full transition-all ${
+                s <= step ? "bg-[#FF385C]" : "bg-[#EBEBEB]"
+              }`}
+            />
+          ))}
         </div>
       </div>
 
-      <div className="px-4 mt-6 max-w-lg mx-auto">
-        <form action={handleSubmit} className="bg-white p-6 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-[#EBEBEB] space-y-4">
-          
+      <div className="px-4 mt-5 max-w-lg mx-auto">
+        <form
+          action={handleSubmit}
+          className="bg-white p-5 sm:p-6 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-[#EBEBEB] space-y-4"
+        >
           {errorMsg && (
             <div className="bg-[#FFF1F3] text-[#FF385C] p-3.5 rounded-xl text-xs font-semibold border border-[#FFCCD5] flex items-center gap-2">
               <span>⚠️</span>
@@ -171,194 +257,325 @@ export default function RegisterForm({ categories, localities }: { categories: a
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-bold text-[#222222] mb-1.5">
-              Full Name (ఇంగ్లీష్‌లో పేరు) <span className="text-[#FF385C]">*</span>
-            </label>
-            <input 
-              name="fullName" 
-              required 
-              type="text" 
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              onBlur={() => handleNameBlur(fullName, setFullNameTelugu)}
-              placeholder="ex: Raju" 
-              className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] transition-all" 
-            />
-          </div>
+          {/* STEP 1: Basics & Trade */}
+          <div className={step === 1 ? "space-y-4" : "hidden"}>
+            <div>
+              <h2 className="text-base font-bold text-[#222222]">
+                {lang === "te" ? "1. మీ పేరు & వృత్తి" : "1. Your Name & Trade"}
+              </h2>
+              <p className="text-xs text-[#717171]">
+                Customers call or WhatsApp you directly — 0% commission.
+              </p>
+            </div>
 
-          <div>
-            <label className="block text-xs font-bold text-[#222222] mb-1.5">
-              Telugu Name (తెలుగులో పేరు) <span className="text-xs font-normal text-[#717171]">(Optional)</span>
-            </label>
-            <input 
-              name="fullNameTelugu" 
-              type="text" 
-              value={fullNameTelugu}
-              onChange={(e) => setFullNameTelugu(e.target.value)}
-              placeholder="ex: రాజు (Auto-suggests or leave blank)" 
-              className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] bg-[#F7F7F7] transition-all" 
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-[#222222] mb-1.5">
-              Mobile Number (మొబైల్ నంబర్) <span className="text-[#FF385C]">*</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">+91</span>
-              <input 
-                name="phone" 
-                required 
-                type="tel" 
-                pattern="^[789]\d{9}$"
-                title="Phone number must be 10 digits and start with 7, 8, or 9"
-                placeholder="10-digit mobile number" 
-                className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] transition-all" 
+            <div>
+              <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                Full Name (పేరు) <span className="text-[#FF385C]">*</span>
+              </label>
+              <input
+                name="fullName"
+                required
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                onBlur={() => handleNameBlur(fullName, setFullNameTelugu)}
+                placeholder="ex: Ramesh Kumar"
+                className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
               />
             </div>
-          </div>
 
-          <div>
-            <label className="block text-xs font-bold text-[#222222] mb-1.5">
-              WhatsApp Number (వాట్సాప్ నంబర్) <span className="text-xs font-normal text-[#717171]">(Optional)</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">+91</span>
-              <input 
-                name="whatsappPhone" 
-                type="tel" 
-                pattern="^[789]\d{9}$"
-                title="Phone number must be 10 digits and start with 7, 8, or 9"
-                placeholder="Leave blank if same as mobile" 
-                className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] transition-all" 
+            <div>
+              <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                Telugu Name (తెలుగులో పేరు) <span className="text-xs font-normal text-[#717171]">(Optional)</span>
+              </label>
+              <input
+                name="fullNameTelugu"
+                type="text"
+                value={fullNameTelugu}
+                onChange={(e) => setFullNameTelugu(e.target.value)}
+                placeholder="ex: రమేష్ కుమార్"
+                className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] bg-[#F7F7F7]"
               />
             </div>
-          </div>
 
-          <div>
-            <label className="block text-xs font-bold text-[#222222] mb-1.5">
-              Service Categories (సేవా వర్గాలు) <span className="text-[#FF385C]">*</span>
-              <span className="block text-[11px] text-[#717171] font-normal mt-0.5">Select all services you provide</span>
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto border border-[#EBEBEB] rounded-xl p-2.5 bg-[#F7F7F7]">
-              {categories.map(c => (
-                <label key={c.slug} className="flex items-center gap-2.5 p-2 bg-white border border-[#EBEBEB] hover:border-[#FF385C]/40 rounded-lg cursor-pointer transition-all">
-                  <input type="checkbox" name="category" value={c.slug} className="w-4 h-4 text-[#FF385C] rounded border-[#B0B0B0] focus:ring-[#FF385C] accent-[#FF385C]" />
-                  <span className="text-xs font-medium text-[#222222] truncate">
-                    {c.icon} {c.nameEnglish} <span className="text-[10px] text-[#717171]">({c.nameTelugu})</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                  Mobile Number <span className="text-[#FF385C]">*</span>
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">+91</span>
+                  <input
+                    name="phone"
+                    required
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    pattern="^[789]\d{9}$"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                    placeholder="10-digit mobile"
+                    className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-3 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                  WhatsApp <span className="text-xs font-normal text-[#717171]">(If different)</span>
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">+91</span>
+                  <input
+                    name="whatsappPhone"
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    placeholder="Same as mobile"
+                    className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-3 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-bold text-[#222222]">
+                  Select Services (సేవలు) <span className="text-[#FF385C]">*</span>
+                </label>
+                {selectedSlugs.length > 0 && (
+                  <span className="text-[11px] font-bold text-[#FF385C]">
+                    {selectedSlugs.length} selected
                   </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-[#222222] mb-1.5">
-              Locality in Sircilla (ప్రాంతం) <span className="text-[#FF385C]">*</span>
-            </label>
-            <select 
-              name="locality" 
-              required 
-              value={selectedLocalityId}
-              onChange={(e) => setSelectedLocalityId(e.target.value)}
-              className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] bg-white transition-all cursor-pointer"
-            >
-              <option value="">Select your area...</option>
-              {!hasAllSircilla && (
-                <option value={ALL_SIRCILLA_SENTINEL}>
-                  🌐 {ALL_SIRCILLA_NAME_EN} ({ALL_SIRCILLA_NAME_TE})
-                </option>
-              )}
-              {localities.map(l => (
-                <option key={l.id} value={l.id}>
-                  {isAllSircillaLocality(l) ? `🌐 ${l.nameEnglish} (${l.nameTelugu})` : `${l.nameEnglish} (${l.nameTelugu})`}
-                </option>
-              ))}
-            </select>
-          </div>
-          
-          {isOtherLocality && (
-            <div className="p-4 bg-[#FFF1F3] border border-[#FFCCD5] rounded-xl space-y-3">
-              <div>
-                <label className="block text-xs font-bold text-[#222222] mb-1">
-                  Type your Area Name (మీ ప్రాంతం పేరు) <span className="text-[#FF385C]">*</span>
-                </label>
-                <input 
-                  name="customLocality" 
-                  type="text" 
-                  required={isOtherLocality}
-                  value={customLocality}
-                  onChange={(e) => setCustomLocality(e.target.value)}
-                  onBlur={() => handleNameBlur(customLocality, setCustomLocalityTelugu)}
-                  placeholder="ex: Gandhinagar" 
-                  className="w-full border border-[#EBEBEB] rounded-xl px-4 py-2.5 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 bg-white" 
-                />
+                )}
               </div>
-              <div>
-                <label className="block text-xs font-bold text-[#222222] mb-1">
-                  Telugu Area Name (తెలుగులో) <span className="text-[#FF385C]">*</span>
-                </label>
-                <input 
-                  name="customLocalityTelugu" 
-                  type="text" 
-                  required={isOtherLocality}
-                  value={customLocalityTelugu}
-                  onChange={(e) => setCustomLocalityTelugu(e.target.value)}
-                  placeholder="ex: గాంధీనగర్" 
-                  className="w-full border border-[#EBEBEB] rounded-xl px-4 py-2.5 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 bg-white" 
-                />
+              <div className="grid grid-cols-2 gap-2 max-h-56 overflow-y-auto border border-[#EBEBEB] rounded-xl p-2 bg-[#F7F7F7]">
+                {categories.map((c) => {
+                  const checked = selectedSlugs.includes(c.slug);
+                  const catText = pickBilingualText(lang, c.nameEnglish, c.nameTelugu);
+                  return (
+                    <label
+                      key={c.slug}
+                      className={`flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer transition-all active:scale-[0.98] ${
+                        checked
+                          ? "bg-[#FFF1F3] border-[#FF385C] text-[#222222] shadow-xs"
+                          : "bg-white border-[#EBEBEB] hover:border-[#B0B0B0]"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        name="category"
+                        value={c.slug}
+                        checked={checked}
+                        onChange={() => toggleCategory(c.slug)}
+                        className="sr-only"
+                      />
+                      <span className="text-lg shrink-0">{c.icon}</span>
+                      <span className="text-xs font-semibold leading-tight line-clamp-2">
+                        {catText.primary}
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
             </div>
-          )}
 
-          <div>
-            <label className="block text-xs font-bold text-[#222222] mb-1.5">
-              Years of Experience (అనుభవం)
-            </label>
-            <input 
-              name="experience" 
-              type="number" 
-              placeholder="ex: 5" 
-              className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] transition-all" 
-            />
-          </div>
-
-          <VisitingChargeField />
-
-          <div>
-            <label className="block text-xs font-bold text-[#222222] mb-1.5">
-              About You / Bio (మీ గురించి) <span className="text-xs font-normal text-[#717171]">(Optional)</span>
-            </label>
-            <textarea 
-              name="bio" 
-              rows={3}
-              placeholder="Tell customers about your skills, availability, and specializations..." 
-              className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] resize-none transition-all" 
-            ></textarea>
-          </div>
-
-          <ProfilePhotoField />
-          <WorkPhotosField />
-
-          <div className="pt-2">
-            <button 
-              disabled={isPending} 
-              type="submit" 
-              className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-70 flex flex-col items-center justify-center cursor-pointer"
+            <button
+              type="button"
+              onClick={goNext}
+              className="w-full bg-[#222222] hover:bg-black text-white py-3.5 rounded-full font-bold text-sm shadow transition-all active:scale-95"
             >
-              <span className="text-sm">{isPending ? "Submitting..." : "Submit Registration (నమోదు చేయండి)"}</span>
+              Continue →
             </button>
-            <p className="text-center text-[11px] text-[#717171] mt-3 leading-relaxed">
-              By registering, you agree to receive direct calls and WhatsApp inquiries from local customers.
-            </p>
-            <p className="text-center text-xs text-[#717171] mt-3 pt-3 border-t border-[#EBEBEB]">
-              Already registered?{" "}
-              <Link href="/manage" className="font-bold text-[#FF385C] hover:underline">
-                Manage your profile →
-              </Link>
+          </div>
+
+          {/* STEP 2: Area & Experience */}
+          <div className={step === 2 ? "space-y-4" : "hidden"}>
+            <div>
+              <h2 className="text-base font-bold text-[#222222]">
+                {lang === "te" ? "2. ప్రాంతం & అనుభవం" : "2. Area, Experience & Rate"}
+              </h2>
+              <p className="text-xs text-[#717171]">
+                Helps nearby customers in Sircilla find you first.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                Area in Sircilla (ప్రాంతం) <span className="text-[#FF385C]">*</span>
+              </label>
+              <select
+                name="locality"
+                required
+                value={selectedLocalityId}
+                onChange={(e) => setSelectedLocalityId(e.target.value)}
+                className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] bg-white cursor-pointer"
+              >
+                <option value="">Select your area...</option>
+                {!hasAllSircilla && (
+                  <option value={ALL_SIRCILLA_SENTINEL}>
+                    🌐 {ALL_SIRCILLA_NAME_EN} ({ALL_SIRCILLA_NAME_TE})
+                  </option>
+                )}
+                {localities.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {isAllSircillaLocality(l)
+                      ? `🌐 ${l.nameEnglish} (${l.nameTelugu})`
+                      : `${l.nameEnglish} (${l.nameTelugu})`}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {isOtherLocality && (
+              <div className="p-4 bg-[#FFF1F3] border border-[#FFCCD5] rounded-xl space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-[#222222] mb-1">
+                    Area Name (English) <span className="text-[#FF385C]">*</span>
+                  </label>
+                  <input
+                    name="customLocality"
+                    type="text"
+                    required={isOtherLocality}
+                    value={customLocality}
+                    onChange={(e) => setCustomLocality(e.target.value)}
+                    onBlur={() => handleNameBlur(customLocality, setCustomLocalityTelugu)}
+                    placeholder="ex: Gandhinagar"
+                    className="w-full border border-[#EBEBEB] rounded-xl px-4 py-2.5 text-sm text-[#222222] bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#222222] mb-1">
+                    Area Name (తెలుగులో) <span className="text-[#FF385C]">*</span>
+                  </label>
+                  <input
+                    name="customLocalityTelugu"
+                    type="text"
+                    required={isOtherLocality}
+                    value={customLocalityTelugu}
+                    onChange={(e) => setCustomLocalityTelugu(e.target.value)}
+                    placeholder="ex: గాంధీనగర్"
+                    className="w-full border border-[#EBEBEB] rounded-xl px-4 py-2.5 text-sm text-[#222222] bg-white"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                Years of Experience (అనుభవం)
+              </label>
+              <input
+                name="experience"
+                type="number"
+                min={0}
+                max={60}
+                placeholder="ex: 5"
+                className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+              />
+            </div>
+
+            <VisitingChargeField />
+
+            <div>
+              <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                About Your Work (మీ గురించి) <span className="text-xs font-normal text-[#717171]">(Optional)</span>
+              </label>
+              <textarea
+                name="bio"
+                rows={3}
+                placeholder="Skills, timings, or special work you handle..."
+                className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] resize-none"
+              />
+            </div>
+
+            <div className="flex gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg(null);
+                  setStep(1);
+                }}
+                className="w-28 bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] py-3.5 rounded-full font-bold text-xs transition-all"
+              >
+                ← Back
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                className="flex-1 bg-[#222222] hover:bg-black text-white py-3.5 rounded-full font-bold text-sm shadow transition-all active:scale-95"
+              >
+                Continue →
+              </button>
+            </div>
+          </div>
+
+          {/* STEP 3: 4-Digit Edit PIN & Photos */}
+          <div className={step === 3 ? "space-y-4" : "hidden"}>
+            <div>
+              <h2 className="text-base font-bold text-[#222222]">
+                {lang === "te" ? "3. 4-అంకెల పిన్ & ఫోటోలు" : "3. Set 4-Digit PIN & Photos"}
+              </h2>
+              <p className="text-xs text-[#717171]">
+                Your free 4-digit PIN lets you edit photos or pause anytime.
+              </p>
+            </div>
+
+            <div className="bg-[#FFF1F3] border border-[#FFCCD5] rounded-2xl p-4 space-y-2">
+              <label className="block text-xs font-bold text-[#222222]">
+                Create 4-Digit Edit PIN (4-అంకెల పిన్) <span className="text-[#FF385C]">*</span>
+              </label>
+              <input
+                name="editPin"
+                type="password"
+                inputMode="numeric"
+                required
+                maxLength={4}
+                pattern="^\d{4}$"
+                value={editPin}
+                onChange={(e) => setEditPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                placeholder="••••"
+                className="w-full bg-white border border-[#FFCCD5] rounded-xl px-4 py-3 text-center text-xl font-mono tracking-[0.6em] text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/30 focus:border-[#FF385C]"
+              />
+              <p className="text-[11px] text-[#484848]">
+                Remember these 4 digits to manage your profile anytime — 100% free, no SMS needed.
+              </p>
+            </div>
+
+            <ProfilePhotoField />
+            <WorkPhotosField />
+
+            <div className="flex gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg(null);
+                  setStep(2);
+                }}
+                className="w-28 bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] py-3.5 rounded-full font-bold text-xs transition-all"
+              >
+                ← Back
+              </button>
+              <button
+                disabled={isPending}
+                type="submit"
+                className="flex-1 bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow-md transition-all active:scale-95 disabled:opacity-70"
+              >
+                {isPending ? "Submitting..." : "Submit Registration ✓"}
+              </button>
+            </div>
+
+            <p className="text-center text-[11px] text-[#717171]">
+              By registering, you consent to customers calling or messaging your listed number directly.
             </p>
           </div>
+
+          <p className="text-center text-xs text-[#717171] pt-3 border-t border-[#EBEBEB]">
+            Already registered?{" "}
+            <Link href="/manage" className="font-bold text-[#FF385C] hover:underline">
+              Open Worker Portal →
+            </Link>
+          </p>
         </form>
       </div>
     </main>
