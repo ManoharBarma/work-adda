@@ -215,10 +215,12 @@ export default function HomeClient({
       </header>
 
       {/* Editorial Midnight Indigo Hero */}
-      <section className="bg-[#0F172A] text-white relative overflow-hidden">
+      <section className="bg-[#0F172A] text-white relative">
         {/* Ambient Saffron & Slate Radial Glows */}
-        <div className="absolute -top-28 -right-24 w-80 h-80 rounded-full bg-[#EA580C]/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-24 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-28 -right-24 w-80 h-80 rounded-full bg-[#EA580C]/20 blur-3xl" />
+          <div className="absolute -bottom-32 -left-24 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl" />
+        </div>
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-12 sm:pb-14 relative z-10">
           {/* Top Navigation Bar */}
@@ -399,7 +401,7 @@ export default function HomeClient({
                   </div>
                   <div className="bg-white/5 border border-white/10 rounded-2xl p-3">
                     <span className="text-xl font-extrabold text-emerald-400 block">{totalWorkers}</span>
-                    <span className="text-[11px] text-slate-300">Verified Locals</span>
+                    <span className="text-[11px] text-slate-300">Listed Locals</span>
                   </div>
                   <div className="bg-white/5 border border-white/10 rounded-2xl p-3">
                     <span className="text-xl font-extrabold text-[#FB923C] block">1-Tap</span>

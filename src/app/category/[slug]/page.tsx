@@ -38,6 +38,7 @@ export default async function CategoryPage({
   searchParams: {
     locality?: string;
     sort?: string;
+    available?: string;
     verified?: string;
     photos?: string;
     skill?: string;
@@ -61,6 +62,7 @@ export default async function CategoryPage({
       localities={localities}
       initialLocalityId={searchParams.locality || ""}
       initialSort={initialSort}
+      initialAvailable={searchParams.available === "1"}
       initialVerified={searchParams.verified === "1"}
       initialPhotos={searchParams.photos === "1"}
       initialSkill={searchParams.skill || ""}

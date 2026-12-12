@@ -226,3 +226,21 @@ export function IconCopy({ className = "w-4 h-4" }: IconProps) {
     </svg>
   );
 }
+
+export function IconMic({ className = "w-4 h-4" }: IconProps) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="9" y="3" width="6" height="11" rx="3" strokeWidth={2} />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10v1a7 7 0 0014 0v-1M12 18v3m-3 0h6" />
+    </svg>
+  );
+}
+
+export function IconInfo({ className = "w-4 h-4" }: IconProps) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" strokeWidth={2} />
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 11v5m0-8h.01" />
+    </svg>
+  );
+}

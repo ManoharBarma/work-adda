@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { pickBilingualText, useLanguageMode } from "@/lib/i18n";
 import { parseWorkerBio } from "@/lib/workerBio";
 import { sendTrackBeacon } from "@/lib/analyticsClient";
+import { recordContactAttempt } from "@/lib/callFollowup";
 import { buildWorkerWhatsAppUrl, cleanIndianPhone, formatIndianPhone } from "@/lib/whatsapp";
 import {
   IconCamera,
@@ -243,20 +244,40 @@ export default function WorkerPreviewSheet({ worker, onClose }: WorkerPreviewShe
               <div className="grid grid-cols-2 gap-2.5">
                 <a
                   href={`tel:${cleanPhone}`}
-                  onClick={() => sendTrackBeacon(worker.id, "CALL")}
+                  onClick={() => {
+                    sendTrackBeacon(worker.id, "CALL");
+                    recordContactAttempt({
+                      workerId: worker.id,
+                      workerName: worker.fullName,
+                      category: worker.categories?.[0]?.nameEnglish,
+                      categorySlug: worker.categories?.[0]?.slug,
+                      locality: worker.locality?.nameEnglish,
+                      channel: "CALL",
+                    });
+                  }}
                   className="h-11 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 tap-spring shadow-sm"
                 >
-                  <IconPhone className="w-4 h-4" />
+                  <IconPhone className="w-4 h-4 -translate-y-[0.5px]" />
                   <span>Call {formatIndianPhone(cleanPhone)}</span>
                 </a>
                 <a
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => sendTrackBeacon(worker.id, "WHATSAPP")}
+                  onClick={() => {
+                    sendTrackBeacon(worker.id, "WHATSAPP");
+                    recordContactAttempt({
+                      workerId: worker.id,
+                      workerName: worker.fullName,
+                      category: worker.categories?.[0]?.nameEnglish,
+                      categorySlug: worker.categories?.[0]?.slug,
+                      locality: worker.locality?.nameEnglish,
+                      channel: "WHATSAPP",
+                    });
+                  }}
                   className="h-11 bg-[#25D366] hover:bg-[#16A34A] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 tap-spring shadow-sm"
                 >
-                  <IconWhatsApp className="w-4 h-4" />
+                  <IconWhatsApp className="w-4 h-4 -translate-y-[0.5px]" />
                   <span>WhatsApp</span>
                 </a>
               </div>

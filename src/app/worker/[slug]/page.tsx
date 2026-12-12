@@ -139,7 +139,7 @@ export default async function WorkerProfilePage({
                   width={88}
                   height={88}
                   unoptimized
-                  className="w-22 h-22 rounded-2xl object-cover mx-auto sm:mx-0 border-2 border-white/25 shadow-md shrink-0"
+                  className="w-[88px] h-[88px] rounded-2xl object-cover mx-auto sm:mx-0 border-2 border-white/25 shadow-md shrink-0"
                 />
               ) : (
                 <div className="w-20 h-20 rounded-2xl bg-[#EA580C] text-white flex items-center justify-center font-extrabold text-3xl mx-auto sm:mx-0 shadow-md shrink-0">

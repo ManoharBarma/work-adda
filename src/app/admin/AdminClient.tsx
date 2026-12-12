@@ -17,6 +17,7 @@ import { AdminModuleTab, fetchAdminModuleTab } from "@/app/actions/adminModules"
 import CategoryClient from "@/app/admin/categories/CategoryClient";
 import LocalityClient from "@/app/admin/localities/LocalityClient";
 import ReportsClient from "@/app/admin/reports/ReportsClient";
+import StatusLegendTrigger from "@/components/StatusLegendTrigger";
 import {
   IconCheck,
   IconClock,
@@ -671,17 +672,20 @@ export default function AdminClient({
                   />
                 </div>
 
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-[#FBF9F5] border border-[#E8E3DA] rounded-xl px-4 py-2 text-sm font-semibold text-[#334155] focus:outline-none focus:bg-white focus:border-[#0F172A] transition cursor-pointer"
-                >
-                  <option value="ALL">All Statuses</option>
-                  <option value="APPROVED">Approved Only</option>
-                  <option value="PENDING">Pending Only</option>
-                  <option value="INACTIVE">Paused (Inactive)</option>
-                  <option value="REJECTED">Rejected</option>
-                </select>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="bg-[#FBF9F5] border border-[#E8E3DA] rounded-xl px-4 py-2 text-sm font-semibold text-[#334155] focus:outline-none focus:bg-white focus:border-[#0F172A] transition cursor-pointer"
+                  >
+                    <option value="ALL">All Statuses</option>
+                    <option value="APPROVED">Approved Only</option>
+                    <option value="PENDING">Pending Only</option>
+                    <option value="INACTIVE">Paused (Inactive)</option>
+                    <option value="REJECTED">Rejected</option>
+                  </select>
+                  <StatusLegendTrigger variant="admin" />
+                </div>
               </div>
 
               <div className="flex items-center gap-3 self-end md:self-center">

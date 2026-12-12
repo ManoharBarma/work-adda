@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SITE_URL } from "@/lib/site";
 import BottomNav from "@/components/BottomNav";
+import CallFollowupPrompt from "@/components/CallFollowupPrompt";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -48,6 +49,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="antialiased">
         {children}
+        <CallFollowupPrompt />
         <BottomNav />
       </body>
     </html>

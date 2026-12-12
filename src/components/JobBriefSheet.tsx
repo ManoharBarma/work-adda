@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { pickBilingualText, useLanguageMode } from "@/lib/i18n";
 import { sendTrackBeacon } from "@/lib/analyticsClient";
+import { recordContactAttempt } from "@/lib/callFollowup";
 import { cleanIndianPhone } from "@/lib/whatsapp";
 import {
   PublicCategorySummary,
@@ -295,7 +296,17 @@ export default function JobBriefSheet({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <a
                         href={`tel:${cleanIndianPhone(w.phone)}`}
-                        onClick={() => sendTrackBeacon(w.id, "CALL")}
+                        onClick={() => {
+                          sendTrackBeacon(w.id, "CALL");
+                          recordContactAttempt({
+                            workerId: w.id,
+                            workerName: w.fullName,
+                            category: selectedCat?.nameEnglish,
+                            categorySlug,
+                            locality: selectedLoc?.nameEnglish,
+                            channel: "CALL",
+                          });
+                        }}
                         aria-label={`Call ${w.fullName}`}
                         className="w-9 h-9 rounded-xl bg-[#0F172A] text-white flex items-center justify-center tap-spring"
                       >
@@ -305,7 +316,17 @@ export default function JobBriefSheet({
                         href={buildJobWaUrl(w)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() => sendTrackBeacon(w.id, "WHATSAPP")}
+                        onClick={() => {
+                          sendTrackBeacon(w.id, "WHATSAPP");
+                          recordContactAttempt({
+                            workerId: w.id,
+                            workerName: w.fullName,
+                            category: selectedCat?.nameEnglish,
+                            categorySlug,
+                            locality: selectedLoc?.nameEnglish,
+                            channel: "WHATSAPP",
+                          });
+                        }}
                         className="h-9 px-3 rounded-xl bg-[#25D366] hover:bg-[#16A34A] text-white text-[11px] font-bold flex items-center gap-1.5 tap-spring"
                       >
                         <IconWhatsApp className="w-3.5 h-3.5" />

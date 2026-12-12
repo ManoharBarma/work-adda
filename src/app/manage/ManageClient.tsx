@@ -26,6 +26,7 @@ import { parseWorkerBio } from "@/lib/workerBio";
 import { ProfilePhotoField, WorkPhotosField } from "@/components/ImageUpload";
 import VisitingChargeField from "@/components/VisitingChargeField";
 import VisitingCardDownload from "@/components/VisitingCardDownload";
+import StatusLegendTrigger from "@/components/StatusLegendTrigger";
 import { IconClock, IconShieldCheck } from "@/components/Icons";
 
 interface ManageClientProps {
@@ -572,7 +573,7 @@ export default function ManageClient({
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E8E3DA]">
           <div className="flex items-center gap-2">
             <span
-              className={`px-3 py-1 rounded-full text-xs font-bold border ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
                 worker.status === "APPROVED"
                   ? "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]"
                   : worker.status === "INACTIVE"
@@ -582,14 +583,28 @@ export default function ManageClient({
                   : "bg-red-50 text-red-700 border-red-200"
               }`}
             >
-              {worker.status === "APPROVED"
-                ? "🟢 Live & Visible"
-                : worker.status === "INACTIVE"
-                ? "⏸️ Paused (Hidden)"
-                : worker.status === "PENDING"
-                ? "🟡 Under Review"
-                : `🔴 ${worker.status}`}
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  worker.status === "APPROVED"
+                    ? "bg-[#059669]"
+                    : worker.status === "INACTIVE"
+                    ? "bg-slate-500"
+                    : worker.status === "PENDING"
+                    ? "bg-amber-500"
+                    : "bg-red-500"
+                }`}
+              />
+              <span>
+                {worker.status === "APPROVED"
+                  ? "Live & Visible"
+                  : worker.status === "INACTIVE"
+                  ? "Paused (Hidden)"
+                  : worker.status === "PENDING"
+                  ? "Under Review"
+                  : worker.status}
+              </span>
             </span>
+            <StatusLegendTrigger variant="worker" />
 
             {worker.status === "APPROVED" && (
               <Link
@@ -705,7 +720,9 @@ export default function ManageClient({
             disabled={savingOwnLink}
             className="w-full bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#059669] border border-[#A7F3D0] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
           >
-            <span>🔗 {savingOwnLink ? "Generating..." : "Save My 1-Tap Login Link to WhatsApp"}</span>
+            <span>
+              {savingOwnLink ? "Generating..." : "Save My 1-Tap Login Link to WhatsApp"}
+            </span>
           </button>
           {ownLinkMessage && (
             <p className="text-[11px] text-[#059669] font-semibold text-center mt-1.5">
@@ -727,7 +744,7 @@ export default function ManageClient({
         <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-[#0F172A]">
-              {hasPin ? "Change 4-Digit Edit PIN" : "🔑 Set Your 4-Digit Edit PIN"}
+              {hasPin ? "Change 4-Digit Edit PIN" : "Set Your 4-Digit Edit PIN"}
             </h3>
             <p className="text-[11px] text-[#64748B]">
               Log in anytime with Phone + PIN — 100% free, no admin wait.

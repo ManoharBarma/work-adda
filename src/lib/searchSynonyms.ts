@@ -56,6 +56,23 @@ const SYNONYM_GROUPS: Array<{ triggers: string[]; expansions: string[] }> = [
     triggers: ["motor", "pump", "submersible", "borewell", "winding", "agriculture", "agri", "మోటార్"],
     expansions: ["motor mechanic", "electrician"],
   },
+  // Sircilla 505301 landmarks & ward cluster aliases
+  {
+    triggers: ["chowk", "gandhi", "center", "centre", "market", "గాంధీ చౌక్"],
+    expansions: ["gandhi chowk", "gandhinagar", "all sircilla"],
+  },
+  {
+    triggers: ["bus stand", "busstand", "old bus stand", "venkampet", "బస్టాండ్"],
+    expansions: ["venkampet", "old bus stand", "shanthi nagar"],
+  },
+  {
+    triggers: ["byepass", "bypass", "vidya", "vidyanagar", "peddur", "విద్యానగర్"],
+    expansions: ["vidya nagar", "peddur", "bypass road"],
+  },
+  {
+    triggers: ["park", "textile", "bonala", "chandrampet", "katkur", "dharmaram", "గోపాల్", "బోనాల"],
+    expansions: ["bonala", "chandrampet", "gopal nagar", "padma nagar", "all sircilla"],
+  },
 ];
 
 export function expandSearchTerms(rawQuery: string): string[] {

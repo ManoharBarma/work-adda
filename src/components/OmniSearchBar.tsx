@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { pickBilingualText, useLanguageMode } from "@/lib/i18n";
+import { recordRecentWorker } from "@/lib/recentWorkers";
 import {
   PublicCategorySummary,
   PublicLocalitySummary,
   PublicWorkerItem,
 } from "@/lib/workerQueries";
-import { IconCheck, IconClose, IconPin, IconSearch } from "@/components/Icons";
+import { IconCheck, IconClose, IconMic, IconPin, IconSearch } from "@/components/Icons";
 
 interface OmniSearchBarProps {
   initialQuery?: string;
@@ -42,12 +43,71 @@ export default function OmniSearchBar({
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const [listening, setListening] = useState(false);
   const [results, setResults] = useState<SuggestResult>(EMPTY_RESULTS);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setQuery(initialQuery);
   }, [initialQuery]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const win = window as unknown as {
+      SpeechRecognition?: unknown;
+      webkitSpeechRecognition?: unknown;
+    };
+    setVoiceSupported(Boolean(win.SpeechRecognition || win.webkitSpeechRecognition));
+  }, []);
+
+  const handleVoiceSearch = () => {
+    if (typeof window === "undefined" || listening) return;
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+    };
+    const Recognition = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!Recognition) return;
+
+    try {
+      const rec = new Recognition();
+      rec.lang = lang === "te" ? "te-IN" : "en-IN";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      setListening(true);
+
+      rec.onresult = (event) => {
+        const spoken = event.results?.[0]?.[0]?.transcript?.trim() || "";
+        if (spoken) {
+          setQuery(spoken);
+          setOpen(true);
+          onQueryChange?.(spoken);
+        }
+      };
+      rec.onerror = () => setListening(false);
+      rec.onend = () => setListening(false);
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  };
 
   useEffect(() => {
     const handlePointerDown = (e: MouseEvent) => {
@@ -167,6 +227,21 @@ export default function OmniSearchBar({
               <IconClose className="w-3.5 h-3.5" />
             </button>
           )}
+          {voiceSupported && (
+            <button
+              type="button"
+              onClick={handleVoiceSearch}
+              aria-label={lang === "te" ? "వాయిస్ సెర్చ్" : "Voice search"}
+              title={lang === "te" ? "మాట్లాడి వెతకండి" : "Speak trade or area"}
+              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+                listening
+                  ? "bg-[#FFF7ED] text-[#EA580C] ring-2 ring-[#EA580C] animate-pulse"
+                  : "bg-[#FBF9F5] hover:bg-[#F3EFE8] text-[#0F172A] border border-[#E8E3DA]"
+              }`}
+            >
+              <IconMic className="w-4 h-4" />
+            </button>
+          )}
           <button
             type="submit"
             className={`${
@@ -273,7 +348,18 @@ export default function OmniSearchBar({
                       <Link
                         key={w.id}
                         href={`/worker/${w.slug}`}
-                        onClick={() => setOpen(false)}
+                        onClick={() => {
+                          recordRecentWorker({
+                            id: w.id,
+                            slug: w.slug,
+                            fullName: w.fullName,
+                            fullNameTelugu: w.fullNameTelugu,
+                            category: w.categories?.[0]?.nameEnglish || "Skilled Worker",
+                            locality: w.locality?.nameEnglish || "Sircilla",
+                            profilePhotoUrl: w.profilePhotoUrl,
+                          });
+                          setOpen(false);
+                        }}
                         className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#FBF9F5] transition-colors"
                       >
                         {w.profilePhotoUrl ? (

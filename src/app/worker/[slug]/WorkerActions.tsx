@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { sendTrackBeacon } from "@/lib/analyticsClient";
+import { recordContactAttempt } from "@/lib/callFollowup";
 import { buildWorkerWhatsAppUrl, cleanIndianPhone } from "@/lib/whatsapp";
 import { recordRecentWorker } from "@/lib/recentWorkers";
 import { IconCheck, IconPhone, IconWhatsApp } from "@/components/Icons";
@@ -127,7 +128,16 @@ export default function WorkerActions({
       <div className="max-w-3xl mx-auto flex gap-3">
         <a
           href={`tel:${cleanCallPhone}`}
-          onClick={() => sendTrackBeacon(workerId, "CALL")}
+          onClick={() => {
+            sendTrackBeacon(workerId, "CALL");
+            recordContactAttempt({
+              workerId,
+              workerName,
+              category: summarizeCategories(category),
+              locality,
+              channel: "CALL",
+            });
+          }}
           className="flex-1 bg-[#0F172A] hover:bg-[#1E293B] text-white py-3 px-4 rounded-2xl font-bold flex items-center justify-center gap-2.5 shadow-sm tap-spring leading-tight text-center"
         >
           <IconPhone className="w-5 h-5 shrink-0" />
@@ -141,7 +151,16 @@ export default function WorkerActions({
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => sendTrackBeacon(workerId, "WHATSAPP")}
+          onClick={() => {
+            sendTrackBeacon(workerId, "WHATSAPP");
+            recordContactAttempt({
+              workerId,
+              workerName,
+              category: summarizeCategories(category),
+              locality,
+              channel: "WHATSAPP",
+            });
+          }}
           className="flex-1 bg-[#25D366] hover:bg-[#16A34A] text-white py-3 px-4 rounded-2xl font-bold flex items-center justify-center gap-2.5 shadow-sm tap-spring leading-tight text-center"
         >
           <IconWhatsApp className="w-5 h-5 shrink-0" />

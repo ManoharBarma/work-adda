@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { pickBilingualText, useLanguageMode } from "@/lib/i18n";
 import { isAllSircillaLocality } from "@/lib/locality";
 import {
@@ -30,6 +30,7 @@ interface CategoryExplorerProps {
   localities: PublicLocalitySummary[];
   initialLocalityId?: string;
   initialSort?: WorkerSortOption;
+  initialAvailable?: boolean;
   initialVerified?: boolean;
   initialPhotos?: boolean;
   initialSkill?: string;
@@ -41,6 +42,7 @@ export default function CategoryExplorer({
   localities,
   initialLocalityId = "",
   initialSort,
+  initialAvailable = false,
   initialVerified = false,
   initialPhotos = false,
   initialSkill = "",
@@ -51,23 +53,29 @@ export default function CategoryExplorer({
   const [sortBy, setSortBy] = useState<WorkerSortOption>(
     initialSort || (initialLocalityId ? "area" : "recommended")
   );
-  const [availableOnly, setAvailableOnly] = useState(false);
+  const [availableOnly, setAvailableOnly] = useState(initialAvailable);
   const [verifiedOnly, setVerifiedOnly] = useState(initialVerified);
   const [photosOnly, setPhotosOnly] = useState(initialPhotos);
   const [previewWorker, setPreviewWorker] = useState<WorkerCardData | null>(null);
+  const didMountRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
     const params = new URLSearchParams();
     if (selectedLocality) params.set("locality", selectedLocality);
     if (sortBy !== "recommended") params.set("sort", sortBy);
+    if (availableOnly) params.set("available", "1");
     if (verifiedOnly) params.set("verified", "1");
     if (photosOnly) params.set("photos", "1");
     if (selectedSkill) params.set("skill", selectedSkill);
     const qs = params.toString();
     const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
     window.history.replaceState(null, "", nextUrl);
-  }, [selectedLocality, sortBy, verifiedOnly, photosOnly, selectedSkill]);
+  }, [selectedLocality, sortBy, availableOnly, verifiedOnly, photosOnly, selectedSkill]);
 
   const distinctSkills = useMemo(() => {
     const map = new Map<string, { id: string; nameEnglish: string; nameTelugu: string }>();

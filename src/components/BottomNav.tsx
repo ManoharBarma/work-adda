@@ -36,26 +36,28 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Primary mobile navigation"
-      className="md:hidden fixed bottom-3 inset-x-3 z-40"
+      className="md:hidden fixed bottom-3 inset-x-3 z-40 pb-[env(safe-area-inset-bottom)]"
     >
       <div className="max-w-md mx-auto bg-[#0F172A]/95 backdrop-blur-xl text-white border border-white/10 rounded-2xl shadow-[0_12px_32px_rgba(15,23,42,0.28)] grid grid-cols-4 h-16 px-1.5">
         <Link
           href="/"
-          className={`flex flex-col items-center justify-center gap-1 rounded-xl tap-spring ${
+          className={`relative flex flex-col items-center justify-center gap-1 rounded-xl tap-spring ${
             isHome ? "text-[#FB923C]" : "text-slate-300 hover:text-white"
           }`}
         >
-          <IconHome className="w-5 h-5" filled={isHome} />
+          {isHome && <span className="w-6 h-0.5 rounded-full bg-[#EA580C] absolute top-1.5" />}
+          <IconHome className="w-5 h-5 -translate-y-[0.5px]" filled={isHome} />
           <span className="text-[10px] font-bold leading-none">{labels.home}</span>
         </Link>
 
         <Link
           href="/search"
-          className={`flex flex-col items-center justify-center gap-1 rounded-xl tap-spring ${
+          className={`relative flex flex-col items-center justify-center gap-1 rounded-xl tap-spring ${
             isSearch ? "text-[#FB923C]" : "text-slate-300 hover:text-white"
           }`}
         >
-          <IconSearch className="w-5 h-5" />
+          {isSearch && <span className="w-6 h-0.5 rounded-full bg-[#EA580C] absolute top-1.5" />}
+          <IconSearch className="w-5 h-5 -translate-y-[0.5px]" />
           <span className="text-[10px] font-bold leading-none">{labels.search}</span>
         </Link>
 
@@ -65,7 +67,8 @@ export default function BottomNav() {
             isSaved ? "text-[#FB923C]" : "text-slate-300 hover:text-white"
           }`}
         >
-          <div className="relative">
+          {isSaved && <span className="w-6 h-0.5 rounded-full bg-[#EA580C] absolute top-1.5" />}
+          <div className="relative -translate-y-[0.5px]">
             <IconHeart className="w-5 h-5" filled={isSaved} />
             {savedCount > 0 && (
               <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#EA580C] text-white text-[9px] font-extrabold flex items-center justify-center">
@@ -78,11 +81,14 @@ export default function BottomNav() {
 
         <Link
           href="/manage"
-          className={`flex flex-col items-center justify-center gap-1 rounded-xl tap-spring ${
+          className={`relative flex flex-col items-center justify-center gap-1 rounded-xl tap-spring ${
             isWorkerPortal ? "text-[#FB923C]" : "text-slate-300 hover:text-white"
           }`}
         >
-          <IconUser className="w-5 h-5" />
+          {isWorkerPortal && (
+            <span className="w-6 h-0.5 rounded-full bg-[#EA580C] absolute top-1.5" />
+          )}
+          <IconUser className="w-5 h-5 -translate-y-[0.5px]" />
           <span className="text-[10px] font-bold leading-none">{labels.join}</span>
         </Link>
       </div>
