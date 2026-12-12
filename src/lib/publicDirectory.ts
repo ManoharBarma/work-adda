@@ -12,7 +12,22 @@ import {
   sortPublicWorkers,
 } from "@/lib/workerQueries";
 
-export const PUBLIC_WORKER_INCLUDE = {
+export const PUBLIC_WORKER_SELECT = {
+  id: true,
+  slug: true,
+  fullName: true,
+  fullNameTelugu: true,
+  phone: true,
+  whatsappPhone: true,
+  profilePhotoUrl: true,
+  bio: true,
+  mobileVerified: true,
+  communityVerified: true,
+  experienceYears: true,
+  profileViews: true,
+  callClicks: true,
+  whatsappClicks: true,
+  localityId: true,
   locality: {
     select: {
       id: true,
@@ -97,7 +112,7 @@ export async function getHomeDirectoryData(localityId?: string): Promise<{
         status: "APPROVED",
         ...localityFilter,
       },
-      include: PUBLIC_WORKER_INCLUDE,
+      select: PUBLIC_WORKER_SELECT,
       take: 36,
       orderBy: [
         { mobileVerified: "desc" },
@@ -183,7 +198,7 @@ export async function searchApprovedWorkers(
       ...(orConditions.length > 0 ? { OR: orConditions } : {}),
       ...(terms.length === 0 && localityId ? localityFilter : {}),
     },
-    include: PUBLIC_WORKER_INCLUDE,
+    select: PUBLIC_WORKER_SELECT,
     take: 60,
   });
 
@@ -225,7 +240,7 @@ export async function getCategoryExplorerData(categorySlug: string): Promise<{
       status: "APPROVED",
       categories: { some: { id: category.id } },
     },
-    include: PUBLIC_WORKER_INCLUDE,
+    select: PUBLIC_WORKER_SELECT,
   });
 
   const localityMap = new Map<string, PublicLocalitySummary>();
@@ -258,7 +273,7 @@ export async function getSimilarWorkersForProfile(
       status: "APPROVED",
       categories: { some: { id: { in: categoryIds } } },
     },
-    include: PUBLIC_WORKER_INCLUDE,
+    select: PUBLIC_WORKER_SELECT,
     take: 12,
   });
 

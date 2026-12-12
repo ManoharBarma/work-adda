@@ -79,7 +79,11 @@ export async function GET(req: Request) {
         workerCount: c._count.workers,
       })),
       localities,
-      workers: workers.slice(0, 5),
+      workers: workers.slice(0, 5).map((w) => ({
+        ...w,
+        // Avoid shipping large inline base64 photo blobs on every type-ahead keystroke
+        profilePhotoUrl: w.profilePhotoUrl?.startsWith("data:") ? null : w.profilePhotoUrl,
+      })),
     });
   } catch (error) {
     console.error("Worker Search API error:", error);
