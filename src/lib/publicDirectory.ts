@@ -21,6 +21,7 @@ export const PUBLIC_WORKER_SELECT = {
   whatsappPhone: true,
   profilePhotoUrl: true,
   bio: true,
+  languages: true,
   mobileVerified: true,
   communityVerified: true,
   experienceYears: true,

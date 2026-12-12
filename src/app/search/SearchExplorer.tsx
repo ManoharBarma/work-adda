@@ -9,6 +9,7 @@ import {
   WorkerSortOption,
   sortPublicWorkers,
 } from "@/lib/workerQueries";
+import { parseWorkerBio } from "@/lib/workerBio";
 import { buildSuggestWorkerWhatsAppUrl } from "@/lib/whatsapp";
 import FilterSortChips from "@/components/FilterSortChips";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -46,6 +47,7 @@ export default function SearchExplorer({
   const [sortBy, setSortBy] = useState<WorkerSortOption>(
     initialLocalityId ? "area" : "recommended"
   );
+  const [availableOnly, setAvailableOnly] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [photosOnly, setPhotosOnly] = useState(false);
   const [previewWorker, setPreviewWorker] = useState<WorkerCardData | null>(null);
@@ -70,6 +72,7 @@ export default function SearchExplorer({
       ) {
         return false;
       }
+      if (availableOnly && parseWorkerBio(w.bio).availability === "busy") return false;
       if (verifiedOnly && !w.mobileVerified) return false;
       if (photosOnly && (w.workPhotos?.length || 0) === 0) return false;
       return true;
@@ -79,6 +82,7 @@ export default function SearchExplorer({
   }, [
     initialWorkers,
     selectedCategorySlug,
+    availableOnly,
     verifiedOnly,
     photosOnly,
     sortBy,
@@ -226,6 +230,8 @@ export default function SearchExplorer({
                 <FilterSortChips
                   sortBy={sortBy}
                   onSortChange={setSortBy}
+                  availableOnly={availableOnly}
+                  onToggleAvailable={() => setAvailableOnly((a) => !a)}
                   verifiedOnly={verifiedOnly}
                   onToggleVerified={() => setVerifiedOnly((v) => !v)}
                   photosOnly={photosOnly}

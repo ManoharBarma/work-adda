@@ -12,7 +12,7 @@ import {
 import { requireAdmin } from "@/lib/adminAuth";
 import { resolveLocalityId } from "@/lib/resolveLocality";
 import { sanitizeImageUrl, sanitizeWorkPhotos } from "@/lib/imageValidation";
-import { composeWorkerBio } from "@/lib/workerBio";
+import { composeWorkerBio, parseWorkerBio } from "@/lib/workerBio";
 import {
   hashWorkerPin,
   isValidWorkerPin,
@@ -362,7 +362,15 @@ export async function updateOwnWorkerProfile(formData: FormData) {
   const experienceYears = Math.max(0, parseInt(formData.get("experience") as string) || 0);
   const rawBio = (formData.get("bio") as string) || null;
   const visitingCharge = (formData.get("visitingCharge") as string) || null;
-  const bio = composeWorkerBio(rawBio, visitingCharge);
+  const rawAvailability = (formData.get("availability") as string) || "available";
+  const availability = rawAvailability === "busy" ? "busy" : "available";
+  const timings = (formData.get("timings") as string) || null;
+  const rawLanguages = formData
+    .getAll("languages")
+    .map((l) => String(l).trim())
+    .filter((l) => ["Telugu", "Hindi", "English"].includes(l));
+  const languages = rawLanguages.length > 0 ? Array.from(new Set(rawLanguages)) : ["Telugu"];
+  const bio = composeWorkerBio(rawBio, visitingCharge, { availability, timings });
   const profilePhotoUrl = sanitizeImageUrl(formData.get("profilePhotoUrl") as string | null);
   const workPhotos = sanitizeWorkPhotos(formData.getAll("workPhotos"));
 
@@ -396,6 +404,7 @@ export async function updateOwnWorkerProfile(formData: FormData) {
       whatsappPhone: rawWhatsapp || existing.phone,
       localityId,
       experienceYears,
+      languages,
       bio,
       profilePhotoUrl,
       workPhotos: {
@@ -407,6 +416,37 @@ export async function updateOwnWorkerProfile(formData: FormData) {
 
   revalidatePath("/", "layout");
   return { success: true };
+}
+
+export async function toggleOwnAvailability() {
+  const workerId = getWorkerSessionId();
+  if (!workerId) {
+    return { success: false, error: "Session expired. Please log in again." };
+  }
+
+  const worker = await prisma.worker.findUnique({
+    where: { id: workerId },
+    select: { bio: true },
+  });
+
+  if (!worker) {
+    return { success: false, error: "Worker not found." };
+  }
+
+  const parsed = parseWorkerBio(worker.bio);
+  const nextAvailability = parsed.availability === "busy" ? "available" : "busy";
+  const nextBio = composeWorkerBio(parsed.cleanBio, parsed.visitingCharge, {
+    availability: nextAvailability,
+    timings: parsed.timings,
+  });
+
+  await prisma.worker.update({
+    where: { id: workerId },
+    data: { bio: nextBio },
+  });
+
+  revalidatePath("/", "layout");
+  return { success: true, availability: nextAvailability };
 }
 
 export async function toggleOwnVisibility() {
@@ -529,6 +569,7 @@ export async function getPendingEditLinkRequestsForAdmin() {
     })
     .map((req) => {
       const w = workerByPhone.get(req.phone)!;
+      const token = createWorkerMagicToken(w.id);
       return {
         requestId: req.id,
         phone: req.phone,
@@ -537,6 +578,7 @@ export async function getPendingEditLinkRequestsForAdmin() {
         workerName: w.fullName,
         whatsappPhone: w.whatsappPhone || w.phone,
         status: w.status,
+        magicPath: `/api/worker/magic-login?token=${encodeURIComponent(token)}`,
       };
     });
 }

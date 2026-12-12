@@ -1,4 +1,5 @@
 import { isAllSircillaLocality } from "@/lib/locality";
+import { parseWorkerBio } from "@/lib/workerBio";
 
 export interface PublicCategorySummary {
   id: string;
@@ -24,6 +25,7 @@ export interface PublicWorkerItem {
   whatsappPhone?: string | null;
   profilePhotoUrl?: string | null;
   bio?: string | null;
+  languages?: string[];
   mobileVerified: boolean;
   communityVerified: boolean;
   experienceYears: number;
@@ -52,10 +54,12 @@ export interface PublicWorkerItem {
 export type WorkerSortOption = "recommended" | "experienced" | "contacted" | "area";
 
 export function scoreRecommendedWorker(w: PublicWorkerItem): number {
+  const { availability } = parseWorkerBio(w.bio);
+  const availBoost = availability === "available" ? 40 : -20;
   const verifiedBoost = (w.mobileVerified ? 100 : 0) + (w.communityVerified ? 60 : 0);
   const photoBoost = (w.workPhotos?.length || 0) > 0 ? 25 : 0;
   const engagementScore = (w.callClicks + w.whatsappClicks) * 4 + Math.min(w.profileViews, 200) * 0.2;
-  return verifiedBoost + photoBoost + engagementScore;
+  return availBoost + verifiedBoost + photoBoost + engagementScore;
 }
 
 export function sortPublicWorkers(

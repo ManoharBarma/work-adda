@@ -11,6 +11,7 @@ import {
   requestFreeMagicLink,
   requestWorkerOtp,
   setOwnWorkerPin,
+  toggleOwnAvailability,
   toggleOwnVisibility,
   updateOwnWorkerProfile,
   verifyWorkerOtp,
@@ -25,6 +26,7 @@ import { parseWorkerBio } from "@/lib/workerBio";
 import { ProfilePhotoField, WorkPhotosField } from "@/components/ImageUpload";
 import VisitingChargeField from "@/components/VisitingChargeField";
 import VisitingCardDownload from "@/components/VisitingCardDownload";
+import { IconClock, IconShieldCheck } from "@/components/Icons";
 
 interface ManageClientProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -219,11 +221,43 @@ export default function ManageClient({
         setWorker((prev: typeof worker) => (prev ? { ...prev, status: res.status } : prev));
         setSaveMessage(
           res.status === "APPROVED"
-            ? "✅ Your profile is now live to customers!"
-            : "⏸️ Your profile is paused and hidden from search."
+            ? "Your profile is now live to customers."
+            : "Your profile is paused and hidden from search."
         );
       } else {
         setSaveError(res.error || "Could not update visibility.");
+      }
+    });
+  };
+
+  const handleToggleAvailability = () => {
+    setSaveMessage(null);
+    setSaveError(null);
+    startTransition(async () => {
+      const res = await toggleOwnAvailability();
+      if (res.success && res.availability) {
+        const parsed = parseWorkerBio(worker?.bio);
+        const nextHeaders = [
+          parsed.visitingCharge ? `Starting Rate: ${parsed.visitingCharge}` : "",
+          res.availability === "busy" ? "Availability: Busy" : "",
+          parsed.timings ? `Timings: ${parsed.timings}` : "",
+        ].filter(Boolean);
+        const nextBio =
+          nextHeaders.length > 0 && parsed.cleanBio
+            ? `${nextHeaders.join("\n")}\n\n${parsed.cleanBio}`
+            : nextHeaders.length > 0
+            ? nextHeaders.join("\n")
+            : parsed.cleanBio || null;
+
+        setWorker((prev: typeof worker) => (prev ? { ...prev, bio: nextBio } : prev));
+        setSaveMessage(
+          res.availability === "available"
+            ? "Marked Available Today — customers will see you active."
+            : "Marked Busy Today — profile remains searchable without hiding."
+        );
+        router.refresh();
+      } else {
+        setSaveError(res.error || "Could not update availability.");
       }
     });
   };
@@ -248,8 +282,8 @@ export default function ManageClient({
       <div className="max-w-md mx-auto px-4 mt-7">
         <div className="bg-white border border-[#E8E3DA] rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)] space-y-5">
           <div className="text-center">
-            <div className="w-14 h-14 bg-[#FFF7ED] text-[#EA580C] rounded-full flex items-center justify-center text-2xl mx-auto mb-3 border border-[#FED7AA]">
-              🔐
+            <div className="w-14 h-14 bg-[#FFF7ED] text-[#EA580C] rounded-2xl flex items-center justify-center mx-auto mb-3 border border-[#FED7AA]">
+              <IconShieldCheck className="w-7 h-7" />
             </div>
             <h2 className="text-lg font-bold text-[#0F172A]">
               Worker Self-Service Portal
@@ -504,7 +538,11 @@ export default function ManageClient({
     );
   }
 
-  const { visitingCharge, cleanBio } = parseWorkerBio(worker.bio);
+  const { visitingCharge, availability, timings, cleanBio } = parseWorkerBio(worker.bio);
+  const currentLanguages: string[] =
+    Array.isArray(worker.languages) && worker.languages.length > 0
+      ? worker.languages
+      : ["Telugu"];
   const canToggleVisibility = worker.status === "APPROVED" || worker.status === "INACTIVE";
   const hasPhoto = Boolean(worker.profilePhotoUrl);
   const hasWorkPhotos = Array.isArray(worker.workPhotos) && worker.workPhotos.length > 0;
@@ -564,14 +602,34 @@ export default function ManageClient({
           </div>
 
           {canToggleVisibility && (
-            <button
-              type="button"
-              onClick={handleToggleVisibility}
-              disabled={isPending}
-              className="px-4 py-1.5 rounded-full text-xs font-semibold border border-[#0F172A] text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition disabled:opacity-60"
-            >
-              {worker.status === "APPROVED" ? "Pause Profile" : "Resume Profile"}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleToggleAvailability}
+                disabled={isPending}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition disabled:opacity-60 inline-flex items-center gap-1.5 ${
+                  availability === "busy"
+                    ? "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
+                    : "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0] hover:bg-[#D1FAE5]"
+                }`}
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    availability === "busy" ? "bg-amber-500" : "bg-[#059669]"
+                  }`}
+                />
+                <span>{availability === "busy" ? "Busy Today" : "Available Today"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleVisibility}
+                disabled={isPending}
+                className="px-3.5 py-1.5 rounded-xl text-xs font-bold border border-[#0F172A] text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition disabled:opacity-60"
+              >
+                {worker.status === "APPROVED" ? "Pause Listing" : "Resume Listing"}
+              </button>
+            </div>
           )}
         </div>
 
@@ -802,6 +860,59 @@ export default function ManageClient({
         </div>
 
         <VisitingChargeField initialValue={visitingCharge || ""} />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Today&apos;s Status
+            </label>
+            <select
+              name="availability"
+              defaultValue={availability}
+              className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+            >
+              <option value="available">Available Today</option>
+              <option value="busy">Busy Today</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-[#0F172A] mb-1.5 flex items-center gap-1.5">
+              <IconClock className="w-3.5 h-3.5 text-[#EA580C]" />
+              <span>Working Hours</span>
+            </label>
+            <input
+              name="timings"
+              type="text"
+              defaultValue={timings || ""}
+              placeholder="ex: 8 AM - 8 PM"
+              className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-[#0F172A] mb-2">
+            Languages Spoken (మాట్లాడే భాషలు)
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {["Telugu", "Hindi", "English"].map((language) => (
+              <label
+                key={language}
+                className="inline-flex items-center gap-2 bg-[#FBF9F5] border border-[#E8E3DA] rounded-xl px-3.5 py-2 text-xs font-bold text-[#0F172A] cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  name="languages"
+                  value={language}
+                  defaultChecked={currentLanguages.includes(language)}
+                  className="accent-[#EA580C] w-4 h-4"
+                />
+                <span>{language}</span>
+              </label>
+            ))}
+          </div>
+        </div>
 
         <div>
           <label className="block text-xs font-bold text-[#0F172A] mb-1.5">

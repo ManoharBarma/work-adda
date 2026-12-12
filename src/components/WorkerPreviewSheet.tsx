@@ -11,6 +11,7 @@ import { buildWorkerWhatsAppUrl, cleanIndianPhone, formatIndianPhone } from "@/l
 import {
   IconCamera,
   IconCheck,
+  IconClock,
   IconClose,
   IconFlame,
   IconPhone,
@@ -54,7 +55,7 @@ export default function WorkerPreviewSheet({ worker, onClose }: WorkerPreviewShe
   if (!worker || typeof document === "undefined") return null;
 
   const nameText = pickBilingualText(lang, worker.fullName, worker.fullNameTelugu);
-  const { visitingCharge, cleanBio } = parseWorkerBio(worker.bio);
+  const { visitingCharge, availability, timings, cleanBio } = parseWorkerBio(worker.bio);
   const localityLabel = worker.locality
     ? pickBilingualText(lang, worker.locality.nameEnglish, worker.locality.nameTelugu).primary
     : "Sircilla";
@@ -143,6 +144,20 @@ export default function WorkerPreviewSheet({ worker, onClose }: WorkerPreviewShe
 
           {/* Trust & Traction Signals */}
           <div className="flex flex-wrap gap-1.5">
+            <span
+              className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+                availability === "busy"
+                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                  : "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  availability === "busy" ? "bg-amber-500" : "bg-[#059669]"
+                }`}
+              />
+              <span>{availability === "busy" ? "Busy Today" : "Available Today"}</span>
+            </span>
             {worker.mobileVerified && (
               <span className="inline-flex items-center gap-1 bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] text-[11px] font-bold px-2.5 py-1 rounded-full">
                 <IconCheck className="w-3 h-3" />
@@ -197,6 +212,23 @@ export default function WorkerPreviewSheet({ worker, onClose }: WorkerPreviewShe
               </span>
             </div>
           </div>
+
+          {/* Timings & Languages */}
+          {(timings || (worker.languages && worker.languages.length > 0)) && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#334155]">
+              {timings && (
+                <span className="inline-flex items-center gap-1 bg-[#FBF9F5] border border-[#E8E3DA] px-2.5 py-1 rounded-lg">
+                  <IconClock className="w-3 h-3 text-[#EA580C]" />
+                  <span>{timings}</span>
+                </span>
+              )}
+              {worker.languages && worker.languages.length > 0 && (
+                <span className="bg-[#FBF9F5] border border-[#E8E3DA] px-2.5 py-1 rounded-lg">
+                  {worker.languages.join(" · ")}
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Bio */}
           {cleanBio && (

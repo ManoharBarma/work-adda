@@ -7,10 +7,12 @@ import { parseWorkerBio } from "@/lib/workerBio";
 import { pickBilingualText, useLanguageMode } from "@/lib/i18n";
 import { sendTrackBeacon } from "@/lib/analyticsClient";
 import { buildWorkerWhatsAppUrl, cleanIndianPhone } from "@/lib/whatsapp";
+import { recordRecentWorker } from "@/lib/recentWorkers";
 import SaveWorkerButton from "@/components/SaveWorkerButton";
 import {
   IconCamera,
   IconCheck,
+  IconClock,
   IconEye,
   IconFlame,
   IconGlobe,
@@ -29,6 +31,7 @@ export interface WorkerCardData {
   whatsappPhone?: string | null;
   profilePhotoUrl?: string | null;
   bio?: string | null;
+  languages?: string[];
   mobileVerified: boolean;
   communityVerified?: boolean;
   experienceYears: number;
@@ -66,7 +69,7 @@ export default function WorkerCard({
   onQuickPreview,
 }: WorkerCardProps) {
   const [lang] = useLanguageMode();
-  const { visitingCharge } = parseWorkerBio(worker.bio);
+  const { visitingCharge, availability, timings } = parseWorkerBio(worker.bio);
 
   const nameText = pickBilingualText(lang, worker.fullName, worker.fullNameTelugu);
   const localityText = worker.locality
@@ -89,6 +92,18 @@ export default function WorkerCard({
       })
     : "";
 
+  const rememberWorker = () => {
+    recordRecentWorker({
+      id: worker.id,
+      slug: worker.slug,
+      fullName: worker.fullName,
+      fullNameTelugu: worker.fullNameTelugu,
+      category: worker.categories?.[0]?.nameEnglish || "Skilled Worker",
+      locality: worker.locality?.nameEnglish || "Sircilla",
+      profilePhotoUrl: worker.profilePhotoUrl,
+    });
+  };
+
   return (
     <article className="relative group bg-white border border-[#E8E3DA] hover:border-[#EA580C]/50 rounded-2xl shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.09)] transition-all overflow-hidden flex flex-col justify-between">
       <SaveWorkerButton
@@ -96,7 +111,11 @@ export default function WorkerCard({
         className="absolute top-3.5 right-3.5 z-10 shadow-xs"
       />
 
-      <Link href={`/worker/${worker.slug}`} className="block p-4 active:bg-[#FBF9F5] transition-colors flex-1">
+      <Link
+        href={`/worker/${worker.slug}`}
+        onClick={rememberWorker}
+        className="block p-4 active:bg-[#FBF9F5] transition-colors flex-1"
+      >
         <div className="flex items-start gap-3.5">
           {worker.profilePhotoUrl ? (
             <Image
@@ -129,35 +148,56 @@ export default function WorkerCard({
               </p>
             )}
 
-            {/* Trust & Real Demand Signals */}
-            {(worker.mobileVerified || worker.communityVerified || inquiryCount > 0 || photoCount > 0) && (
-              <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                {worker.mobileVerified && (
-                  <span className="inline-flex items-center gap-1 bg-[#ECFDF5] text-[#059669] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#A7F3D0]">
-                    <IconCheck className="w-2.5 h-2.5" />
-                    <span>{lang === "te" ? "ధృవీకరణ" : "Verified"}</span>
-                  </span>
-                )}
-                {worker.communityVerified && (
-                  <span className="inline-flex items-center gap-1 bg-[#FFF7ED] text-[#EA580C] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#FED7AA]">
-                    <IconShieldCheck className="w-3 h-3" />
-                    <span>{lang === "te" ? "స్థానిక నమ్మకం" : "Trusted"}</span>
-                  </span>
-                )}
-                {inquiryCount >= 3 && (
-                  <span className="inline-flex items-center gap-1 bg-[#F3EFE8] text-[#0F172A] text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    <IconFlame className="w-3 h-3 text-[#EA580C]" />
-                    <span>{inquiryCount}</span>
-                  </span>
-                )}
-                {photoCount > 0 && (
-                  <span className="inline-flex items-center gap-1 bg-[#FBF9F5] text-[#334155] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#E8E3DA]">
-                    <IconCamera className="w-3 h-3" />
-                    <span>{photoCount}</span>
-                  </span>
-                )}
-              </div>
-            )}
+            {/* Trust, Availability & Demand Signals */}
+            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+              <span
+                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                  availability === "busy"
+                    ? "bg-amber-50 text-amber-700 border-amber-200"
+                    : "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]"
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    availability === "busy" ? "bg-amber-500" : "bg-[#059669]"
+                  }`}
+                />
+                <span>
+                  {availability === "busy"
+                    ? lang === "te"
+                      ? "బిజీ"
+                      : "Busy Today"
+                    : lang === "te"
+                    ? "అందుబాటులో"
+                    : "Available"}
+                </span>
+              </span>
+
+              {worker.mobileVerified && (
+                <span className="inline-flex items-center gap-1 bg-[#ECFDF5] text-[#059669] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#A7F3D0]">
+                  <IconCheck className="w-2.5 h-2.5" />
+                  <span>{lang === "te" ? "ధృవీకరణ" : "Verified"}</span>
+                </span>
+              )}
+              {worker.communityVerified && (
+                <span className="inline-flex items-center gap-1 bg-[#FFF7ED] text-[#EA580C] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#FED7AA]">
+                  <IconShieldCheck className="w-3 h-3" />
+                  <span>{lang === "te" ? "నమ్మకం" : "Trusted"}</span>
+                </span>
+              )}
+              {inquiryCount >= 3 && (
+                <span className="inline-flex items-center gap-1 bg-[#F3EFE8] text-[#0F172A] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  <IconFlame className="w-3 h-3 text-[#EA580C]" />
+                  <span>{inquiryCount}</span>
+                </span>
+              )}
+              {photoCount > 0 && (
+                <span className="inline-flex items-center gap-1 bg-[#FBF9F5] text-[#334155] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#E8E3DA]">
+                  <IconCamera className="w-3 h-3" />
+                  <span>{photoCount}</span>
+                </span>
+              )}
+            </div>
 
             {/* Key Facts */}
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
@@ -169,6 +209,12 @@ export default function WorkerCard({
               {visitingCharge && (
                 <span className="font-bold text-[#059669] bg-[#ECFDF5] px-2.5 py-0.5 rounded-lg border border-[#A7F3D0]">
                   {visitingCharge}
+                </span>
+              )}
+              {timings && (
+                <span className="inline-flex items-center gap-1 font-semibold text-[#64748B] bg-[#FBF9F5] px-2 py-0.5 rounded-lg border border-[#E8E3DA] text-[11px]">
+                  <IconClock className="w-3 h-3 text-[#EA580C]" />
+                  <span>{timings}</span>
                 </span>
               )}
             </div>
@@ -221,7 +267,10 @@ export default function WorkerCard({
           {onQuickPreview && (
             <button
               type="button"
-              onClick={() => onQuickPreview(worker)}
+              onClick={() => {
+                rememberWorker();
+                onQuickPreview(worker);
+              }}
               aria-label={`Quick preview ${worker.fullName}`}
               title="Quick view"
               className="w-10 h-10 bg-white hover:bg-[#F3EFE8] text-[#0F172A] border border-[#E8E3DA] rounded-xl flex items-center justify-center shrink-0 tap-spring"

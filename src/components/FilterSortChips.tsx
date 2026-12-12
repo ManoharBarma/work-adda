@@ -7,6 +7,8 @@ import { IconCamera, IconCheck } from "@/components/Icons";
 interface FilterSortChipsProps {
   sortBy: WorkerSortOption;
   onSortChange: (sort: WorkerSortOption) => void;
+  availableOnly?: boolean;
+  onToggleAvailable?: () => void;
   verifiedOnly: boolean;
   onToggleVerified: () => void;
   photosOnly: boolean;
@@ -29,6 +31,8 @@ const SORT_OPTIONS: {
 export default function FilterSortChips({
   sortBy,
   onSortChange,
+  availableOnly = false,
+  onToggleAvailable,
   verifiedOnly,
   onToggleVerified,
   photosOnly,
@@ -39,6 +43,26 @@ export default function FilterSortChips({
 
   return (
     <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1">
+      {onToggleAvailable && (
+        <button
+          type="button"
+          onClick={onToggleAvailable}
+          aria-pressed={availableOnly}
+          className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border tap-spring ${
+            availableOnly
+              ? "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0] shadow-xs"
+              : "bg-white text-[#334155] border-[#E8E3DA] hover:border-[#0F172A]"
+          }`}
+        >
+          <span
+            className={`w-2 h-2 rounded-full ${
+              availableOnly ? "bg-[#059669]" : "bg-[#10B981]"
+            }`}
+          />
+          <span>{lang === "te" ? "ఈరోజు అందుబాటులో" : "Available Today"}</span>
+        </button>
+      )}
+
       <button
         type="button"
         onClick={onToggleVerified}

@@ -253,7 +253,7 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
       <button 
         type="submit" 
         disabled={isSubmitting}
-        className="w-full bg-[#EA580C] hover:bg-[#C2410C] active:bg-[#9A3412] text-white font-semibold py-3 rounded-full text-sm shadow-[0_2px_8px_rgba(255,56,92,0.25)] transition active:scale-[0.98] disabled:opacity-50"
+        className="w-full bg-[#EA580C] hover:bg-[#C2410C] active:bg-[#9A3412] text-white font-semibold py-3 rounded-xl text-sm shadow-sm transition active:scale-[0.98] disabled:opacity-50"
       >
         {isSubmitting ? "Adding Worker..." : "Add & Auto-Approve Worker"}
       </button>

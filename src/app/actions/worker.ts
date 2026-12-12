@@ -48,6 +48,19 @@ export async function approveWorker(id: string) {
   revalidatePath("/", "layout");
 }
 
+// Admin: Bulk approve pending workers
+export async function bulkApproveWorkers(ids: string[]) {
+  requireAdmin();
+  const cleanIds = ids.slice(0, 100).filter(Boolean);
+  if (cleanIds.length === 0) return { success: true, count: 0 };
+  const result = await prisma.worker.updateMany({
+    where: { id: { in: cleanIds }, status: "PENDING" },
+    data: { status: "APPROVED", mobileVerified: true },
+  });
+  revalidatePath("/", "layout");
+  return { success: true, count: result.count };
+}
+
 // Admin: Reject a worker
 export async function rejectWorker(id: string) {
   requireAdmin();
@@ -276,7 +289,15 @@ export async function registerWorker(formData: FormData) {
   const whatsappPhone = (formData.get("whatsappPhone") as string) || phone;
   const rawBio = (formData.get("bio") as string) || null;
   const visitingCharge = (formData.get("visitingCharge") as string) || null;
-  const bio = composeWorkerBio(rawBio, visitingCharge);
+  const rawAvailability = (formData.get("availability") as string) || "available";
+  const availability = rawAvailability === "busy" ? "busy" : "available";
+  const timings = (formData.get("timings") as string) || null;
+  const rawLanguages = formData
+    .getAll("languages")
+    .map((l) => String(l).trim())
+    .filter((l) => ["Telugu", "Hindi", "English"].includes(l));
+  const languages = rawLanguages.length > 0 ? Array.from(new Set(rawLanguages)) : ["Telugu"];
+  const bio = composeWorkerBio(rawBio, visitingCharge, { availability, timings });
   const profilePhotoUrl = sanitizeImageUrl(formData.get("profilePhotoUrl") as string | null);
   const workPhotos = sanitizeWorkPhotos(formData.getAll("workPhotos"));
   const rawEditPin = ((formData.get("editPin") as string) || "").trim();
@@ -316,6 +337,7 @@ export async function registerWorker(formData: FormData) {
         fullNameTelugu,
         phone,
         whatsappPhone,
+        languages,
         bio,
         profilePhotoUrl,
         slug: `${fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,

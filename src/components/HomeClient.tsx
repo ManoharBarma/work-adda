@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -14,6 +13,12 @@ import {
   PublicLocalitySummary,
   PublicWorkerItem,
 } from "@/lib/workerQueries";
+import {
+  RecentWorkerEntry,
+  getRecentWorkersEventName,
+  readRecentWorkers,
+} from "@/lib/recentWorkers";
+import BrandLogo from "@/components/BrandLogo";
 import LanguageToggle from "@/components/LanguageToggle";
 import OmniSearchBar from "@/components/OmniSearchBar";
 import QuickSearchChips from "@/components/QuickSearchChips";
@@ -56,9 +61,22 @@ export default function HomeClient({
 
   const [previewWorker, setPreviewWorker] = useState<WorkerCardData | null>(null);
   const [jobBriefOpen, setJobBriefOpen] = useState(false);
+  const [recentWorkers, setRecentWorkers] = useState<RecentWorkerEntry[]>([]);
 
   const areaRef = useRef<HTMLDivElement>(null);
   const didHydrateArea = useRef(false);
+
+  useEffect(() => {
+    const syncRecent = () => setRecentWorkers(readRecentWorkers());
+    syncRecent();
+    const evt = getRecentWorkersEventName();
+    window.addEventListener(evt, syncRecent);
+    window.addEventListener("storage", syncRecent);
+    return () => {
+      window.removeEventListener(evt, syncRecent);
+      window.removeEventListener("storage", syncRecent);
+    };
+  }, []);
 
   // Scroll listener for morphing sticky header
   useEffect(() => {
@@ -163,13 +181,7 @@ export default function HomeClient({
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Image
-              src="/logo.jpg"
-              alt="Work Adda"
-              width={32}
-              height={32}
-              className="w-8 h-8 rounded-xl object-cover border border-[#E8E3DA]"
-            />
+            <BrandLogo className="w-8 h-8 rounded-lg shrink-0" />
             <span className="font-extrabold text-sm text-[#0F172A] tracking-tight">
               Work Adda
             </span>
@@ -212,14 +224,7 @@ export default function HomeClient({
           {/* Top Navigation Bar */}
           <div className="flex items-center justify-between gap-3 mb-7">
             <div className="flex items-center gap-3">
-              <Image
-                src="/logo.jpg"
-                alt="Work Adda Logo"
-                width={40}
-                height={40}
-                className="w-10 h-10 rounded-xl border border-white/20 object-cover"
-                priority
-              />
+              <BrandLogo className="w-10 h-10 shrink-0 shadow-sm" />
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-extrabold text-base tracking-tight text-white">
@@ -447,6 +452,36 @@ export default function HomeClient({
 
       {/* Popular Trade Chips */}
       <QuickSearchChips categories={topCategories} localityId={selectedAreaId} />
+
+      {/* Recently Viewed Workers Strip */}
+      {recentWorkers.length > 0 && (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 mt-5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] mb-2">
+            {lang === "te" ? "ఇటీవల చూసినవారు" : "Recently Viewed"}
+          </p>
+          <div className="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+            {recentWorkers.map((rw) => (
+              <Link
+                key={rw.id}
+                href={`/worker/${rw.slug}`}
+                className="shrink-0 inline-flex items-center gap-2.5 bg-white border border-[#E8E3DA] hover:border-[#EA580C] rounded-xl px-3 py-2 tap-spring shadow-xs"
+              >
+                <span className="w-7 h-7 rounded-lg bg-[#0F172A] text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+                  {rw.fullName.charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-[#0F172A] block truncate max-w-[130px]">
+                    {rw.fullName}
+                  </span>
+                  <span className="text-[10px] text-[#64748B] block truncate max-w-[130px]">
+                    {rw.category} · {rw.locality}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Top Local Craftspeople Snap Carousel */}
       {featuredWorkers.length > 0 && (

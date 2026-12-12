@@ -3,11 +3,15 @@
 import { useEffect, useState } from "react";
 import { sendTrackBeacon } from "@/lib/analyticsClient";
 import { buildWorkerWhatsAppUrl, cleanIndianPhone } from "@/lib/whatsapp";
+import { recordRecentWorker } from "@/lib/recentWorkers";
 import { IconCheck, IconPhone, IconWhatsApp } from "@/components/Icons";
 
 interface WorkerActionsProps {
   workerId: string;
+  slug?: string;
   workerName: string;
+  fullNameTelugu?: string | null;
+  profilePhotoUrl?: string | null;
   phone: string;
   whatsappPhone?: string | null;
   category: string;
@@ -78,13 +82,27 @@ export function WorkerShareButton({
 
 export default function WorkerActions({
   workerId,
+  slug,
   workerName,
+  fullNameTelugu,
+  profilePhotoUrl,
   phone,
   whatsappPhone,
   category,
   locality,
 }: WorkerActionsProps) {
   useEffect(() => {
+    if (slug) {
+      recordRecentWorker({
+        id: workerId,
+        slug,
+        fullName: workerName,
+        fullNameTelugu,
+        category: summarizeCategories(category) || "Skilled Worker",
+        locality,
+        profilePhotoUrl,
+      });
+    }
     const viewKey = `workadda_viewed_${workerId}`;
     try {
       if (window.sessionStorage.getItem(viewKey)) return;
@@ -93,7 +111,7 @@ export default function WorkerActions({
       // Ignore sessionStorage restrictions
     }
     sendTrackBeacon(workerId, "VIEW");
-  }, [workerId]);
+  }, [workerId, slug, workerName, fullNameTelugu, category, locality, profilePhotoUrl]);
 
   const cleanCallPhone = cleanIndianPhone(phone);
   const waUrl = buildWorkerWhatsAppUrl({

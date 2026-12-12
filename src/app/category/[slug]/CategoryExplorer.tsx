@@ -11,6 +11,7 @@ import {
   matchesWorkerLocality,
   sortPublicWorkers,
 } from "@/lib/workerQueries";
+import { parseWorkerBio } from "@/lib/workerBio";
 import { buildSuggestWorkerWhatsAppUrl } from "@/lib/whatsapp";
 import FilterSortChips from "@/components/FilterSortChips";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -50,6 +51,7 @@ export default function CategoryExplorer({
   const [sortBy, setSortBy] = useState<WorkerSortOption>(
     initialSort || (initialLocalityId ? "area" : "recommended")
   );
+  const [availableOnly, setAvailableOnly] = useState(false);
   const [verifiedOnly, setVerifiedOnly] = useState(initialVerified);
   const [photosOnly, setPhotosOnly] = useState(initialPhotos);
   const [previewWorker, setPreviewWorker] = useState<WorkerCardData | null>(null);
@@ -91,6 +93,7 @@ export default function CategoryExplorer({
   const { exactResults, fallbackResults, usedFallback } = useMemo(() => {
     const applyExtraFilters = (list: PublicWorkerItem[]) =>
       list.filter((w) => {
+        if (availableOnly && parseWorkerBio(w.bio).availability === "busy") return false;
         if (verifiedOnly && !w.mobileVerified) return false;
         if (photosOnly && (w.workPhotos?.length || 0) === 0) return false;
         if (
@@ -121,7 +124,7 @@ export default function CategoryExplorer({
       fallbackResults: nearby,
       usedFallback: nearby.length > 0,
     };
-  }, [workers, selectedLocality, verifiedOnly, photosOnly, selectedSkill, sortBy]);
+  }, [workers, selectedLocality, availableOnly, verifiedOnly, photosOnly, selectedSkill, sortBy]);
 
   const activeLocality = localities.find((l) => l.id === selectedLocality) || null;
   const titleText = pickBilingualText(lang, category.nameEnglish, category.nameTelugu);
@@ -246,6 +249,8 @@ export default function CategoryExplorer({
           <FilterSortChips
             sortBy={sortBy}
             onSortChange={setSortBy}
+            availableOnly={availableOnly}
+            onToggleAvailable={() => setAvailableOnly((a) => !a)}
             verifiedOnly={verifiedOnly}
             onToggleVerified={() => setVerifiedOnly((v) => !v)}
             photosOnly={photosOnly}
@@ -267,6 +272,7 @@ export default function CategoryExplorer({
                 onClick={() => {
                   setSelectedLocality("");
                   setSelectedSkill("");
+                  setAvailableOnly(false);
                   setVerifiedOnly(false);
                   setPhotosOnly(false);
                 }}

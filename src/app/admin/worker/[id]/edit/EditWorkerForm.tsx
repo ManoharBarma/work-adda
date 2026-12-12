@@ -182,7 +182,7 @@ export default function EditWorkerForm({ worker, categories, localities }: { wor
         <button 
           disabled={isPending} 
           type="submit" 
-          className="px-6 py-2.5 rounded-full text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:bg-[#9A3412] transition shadow-[0_2px_8px_rgba(255,56,92,0.25)] active:scale-95 disabled:opacity-50"
+          className="px-6 py-2.5 rounded-xl text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] active:bg-[#9A3412] transition shadow-sm active:scale-95 disabled:opacity-50"
         >
           {isPending ? "Saving..." : "Save Changes"}
         </button>

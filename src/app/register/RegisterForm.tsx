@@ -477,6 +477,42 @@ export default function RegisterForm({ categories, localities }: { categories: a
 
             <VisitingChargeField />
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                  Working Hours <span className="text-xs font-normal text-[#64748B]">(Optional)</span>
+                </label>
+                <input
+                  name="timings"
+                  type="text"
+                  placeholder="ex: 8 AM - 8 PM"
+                  className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+                  Languages Spoken
+                </label>
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {["Telugu", "Hindi", "English"].map((language) => (
+                    <label
+                      key={language}
+                      className="inline-flex items-center gap-1.5 bg-[#FBF9F5] border border-[#E8E3DA] rounded-xl px-2.5 py-2 text-xs font-bold text-[#0F172A] cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        name="languages"
+                        value={language}
+                        defaultChecked={language === "Telugu"}
+                        className="accent-[#EA580C] w-3.5 h-3.5"
+                      />
+                      <span>{language}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
                 About Your Work (మీ గురించి) <span className="text-xs font-normal text-[#64748B]">(Optional)</span>
