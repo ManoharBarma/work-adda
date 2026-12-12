@@ -51,18 +51,18 @@ export default function LocalityClient({ initialLocalities }: { initialLocalitie
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
       {/* Existing Localities Card */}
-      <div className="bg-white p-6 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+      <div className="bg-white p-6 rounded-2xl border border-[#E8E3DA] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
         <div className="flex justify-between items-center mb-4">
           <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-full bg-[#FFF1F3] text-[#FF385C] flex items-center justify-center text-sm font-bold">
+            <span className="w-8 h-8 rounded-full bg-[#FFF7ED] text-[#EA580C] flex items-center justify-center text-sm font-bold">
               📍
             </span>
             <div>
-              <h3 className="font-bold text-base text-[#222222]">Existing Localities</h3>
-              <p className="text-xs text-[#717171]">Neighborhoods & wards in Sircilla</p>
+              <h3 className="font-bold text-base text-[#0F172A]">Existing Localities</h3>
+              <p className="text-xs text-[#64748B]">Neighborhoods & wards in Sircilla</p>
             </div>
           </div>
-          <span className="text-xs bg-[#F7F7F7] border border-[#EBEBEB] px-3 py-1 rounded-full font-semibold text-[#484848]">
+          <span className="text-xs bg-[#FBF9F5] border border-[#E8E3DA] px-3 py-1 rounded-full font-semibold text-[#334155]">
             {initialLocalities.length} Areas
           </span>
         </div>
@@ -74,7 +74,7 @@ export default function LocalityClient({ initialLocalities }: { initialLocalitie
             placeholder="Search locality..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[#F7F7F7] border border-[#EBEBEB] rounded-full px-4 py-2 text-xs text-[#222222] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#222222] transition"
+            className="w-full bg-[#FBF9F5] border border-[#E8E3DA] rounded-full px-4 py-2 text-xs text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition"
           />
         </div>
 
@@ -82,19 +82,19 @@ export default function LocalityClient({ initialLocalities }: { initialLocalitie
           {filteredLocalities.map((loc) => (
             <li 
               key={loc.id} 
-              className="flex justify-between items-center p-3 bg-[#FAFAFA] hover:bg-[#F2F2F2] rounded-xl border border-[#EBEBEB] transition"
+              className="flex justify-between items-center p-3 bg-[#FAFAFA] hover:bg-[#F2F2F2] rounded-xl border border-[#E8E3DA] transition"
             >
               <div>
-                <p className="font-bold text-xs text-[#222222]">{loc.nameEnglish}</p>
-                <p className="text-xs text-[#717171] leading-relaxed">{loc.nameTelugu}</p>
+                <p className="font-bold text-xs text-[#0F172A]">{loc.nameEnglish}</p>
+                <p className="text-xs text-[#64748B] leading-relaxed">{loc.nameTelugu}</p>
               </div>
-              <span className="text-[10px] text-[#B0B0B0] font-mono bg-white px-2 py-0.5 rounded border border-[#EBEBEB]">
+              <span className="text-[10px] text-[#B0B0B0] font-mono bg-white px-2 py-0.5 rounded border border-[#E8E3DA]">
                 ID: {loc.id.slice(-5)}
               </span>
             </li>
           ))}
           {filteredLocalities.length === 0 && (
-            <li className="text-center py-6 text-xs text-[#717171]">
+            <li className="text-center py-6 text-xs text-[#64748B]">
               No localities match &ldquo;{search}&rdquo;
             </li>
           )}
@@ -102,21 +102,21 @@ export default function LocalityClient({ initialLocalities }: { initialLocalitie
       </div>
 
       {/* Add New Locality Card */}
-      <div className="bg-white p-6 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+      <div className="bg-white p-6 rounded-2xl border border-[#E8E3DA] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
         <div className="flex items-center gap-2 mb-4">
-          <span className="w-8 h-8 rounded-full bg-[#FFF1F3] text-[#FF385C] flex items-center justify-center text-sm font-bold">
+          <span className="w-8 h-8 rounded-full bg-[#FFF7ED] text-[#EA580C] flex items-center justify-center text-sm font-bold">
             ➕
           </span>
           <div>
-            <h3 className="font-bold text-base text-[#222222]">Add New Locality</h3>
-            <p className="text-xs text-[#717171]">Auto-translates English to Telugu on blur</p>
+            <h3 className="font-bold text-base text-[#0F172A]">Add New Locality</h3>
+            <p className="text-xs text-[#64748B]">Auto-translates English to Telugu on blur</p>
           </div>
         </div>
 
         <form onSubmit={handleAddLocality} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[#484848] mb-1">
-              Locality Name (English) <span className="text-[#FF385C]">*</span>
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
+              Locality Name (English) <span className="text-[#EA580C]">*</span>
             </label>
             <input 
               name="nameEnglish" 
@@ -126,14 +126,14 @@ export default function LocalityClient({ initialLocalities }: { initialLocalitie
               onChange={(e) => setNameEnglish(e.target.value)}
               onBlur={handleNameBlur}
               placeholder="e.g. Shanti Nagar, Gandhi Nagar"
-              className="w-full bg-[#F7F7F7] border border-[#EBEBEB] px-3.5 py-2.5 rounded-xl text-sm text-[#222222] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#222222] transition" 
+              className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition" 
             />
-            <p className="text-[11px] text-[#717171] mt-1">Typing and unfocusing will auto-translate to Telugu below</p>
+            <p className="text-[11px] text-[#64748B] mt-1">Typing and unfocusing will auto-translate to Telugu below</p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#484848] mb-1">
-              Locality Name (Telugu) <span className="text-[#FF385C]">*</span>
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
+              Locality Name (Telugu) <span className="text-[#EA580C]">*</span>
             </label>
             <input 
               name="nameTelugu" 
@@ -142,14 +142,14 @@ export default function LocalityClient({ initialLocalities }: { initialLocalitie
               value={nameTelugu}
               onChange={(e) => setNameTelugu(e.target.value)}
               placeholder="e.g. శాంతి నగర్"
-              className="w-full bg-[#F7F7F7] border border-[#EBEBEB] px-3.5 py-2.5 rounded-xl text-sm text-[#222222] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#222222] transition" 
+              className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition" 
             />
           </div>
 
           <button 
             type="submit" 
             disabled={isSubmitting}
-            className="w-full mt-2 bg-[#FF385C] hover:bg-[#E00B41] active:bg-[#D7043A] text-white font-semibold py-2.5 rounded-full text-sm shadow-[0_2px_8px_rgba(255,56,92,0.25)] transition active:scale-[0.98] disabled:opacity-50"
+            className="w-full mt-2 bg-[#EA580C] hover:bg-[#C2410C] active:bg-[#9A3412] text-white font-semibold py-2.5 rounded-full text-sm shadow-[0_2px_8px_rgba(255,56,92,0.25)] transition active:scale-[0.98] disabled:opacity-50"
           >
             {isSubmitting ? "Adding Locality..." : "Add Locality"}
           </button>

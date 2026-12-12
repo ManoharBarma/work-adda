@@ -65,14 +65,14 @@ export function ProfilePhotoField({
 
   return (
     <div>
-      <label className="block text-xs font-bold text-[#222222] mb-1.5">
+      <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
         Profile Photo (ప్రొఫైల్ ఫోటో){" "}
-        <span className="text-xs font-normal text-[#717171]">(Optional)</span>
+        <span className="text-xs font-normal text-[#64748B]">(Optional)</span>
       </label>
       <input type="hidden" name={name} value={photoUrl} />
 
-      <div className="flex items-center gap-4 p-3.5 bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl">
-        <div className="w-16 h-16 rounded-full bg-white border border-[#EBEBEB] overflow-hidden flex items-center justify-center shrink-0">
+      <div className="flex items-center gap-4 p-3.5 bg-[#FBF9F5] border border-[#E8E3DA] rounded-xl">
+        <div className="w-16 h-16 rounded-full bg-white border border-[#E8E3DA] overflow-hidden flex items-center justify-center shrink-0">
           {photoUrl ? (
             <Image
               src={photoUrl}
@@ -92,7 +92,7 @@ export function ProfilePhotoField({
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="bg-white hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] px-3.5 py-1.5 rounded-full text-xs font-semibold transition"
+              className="bg-white hover:bg-[#E8E3DA] text-[#0F172A] border border-[#E8E3DA] px-3.5 py-1.5 rounded-full text-xs font-semibold transition"
             >
               {photoUrl ? "Change Photo" : "Upload Photo"}
             </button>
@@ -100,16 +100,16 @@ export function ProfilePhotoField({
               <button
                 type="button"
                 onClick={() => setPhotoUrl("")}
-                className="text-xs font-semibold text-[#FF385C] hover:underline px-2 py-1.5"
+                className="text-xs font-semibold text-[#EA580C] hover:underline px-2 py-1.5"
               >
                 Remove
               </button>
             )}
           </div>
-          <p className="text-[11px] text-[#717171]">
+          <p className="text-[11px] text-[#64748B]">
             Customers trust profiles with a clear face photo.
           </p>
-          {error && <p className="text-[11px] text-[#FF385C] font-semibold">{error}</p>}
+          {error && <p className="text-[11px] text-[#EA580C] font-semibold">{error}</p>}
         </div>
 
         <input
@@ -159,9 +159,9 @@ export function WorkPhotosField({
 
   return (
     <div>
-      <label className="block text-xs font-bold text-[#222222] mb-1.5">
+      <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
         Work Photos / Portfolio (పని ఫోటోలు){" "}
-        <span className="text-xs font-normal text-[#717171]">
+        <span className="text-xs font-normal text-[#64748B]">
           (Optional • Up to {maxPhotos})
         </span>
       </label>
@@ -174,7 +174,7 @@ export function WorkPhotosField({
         {photos.map((url, idx) => (
           <div
             key={idx}
-            className="relative aspect-square rounded-xl overflow-hidden border border-[#EBEBEB] bg-[#F7F7F7]"
+            className="relative aspect-square rounded-xl overflow-hidden border border-[#E8E3DA] bg-[#FBF9F5]"
           >
             <Image
               src={url}
@@ -199,17 +199,17 @@ export function WorkPhotosField({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="aspect-square rounded-xl border-2 border-dashed border-[#EBEBEB] hover:border-[#FF385C] bg-[#F7F7F7] flex flex-col items-center justify-center text-center p-2 transition cursor-pointer"
+            className="aspect-square rounded-xl border-2 border-dashed border-[#E8E3DA] hover:border-[#EA580C] bg-[#FBF9F5] flex flex-col items-center justify-center text-center p-2 transition cursor-pointer"
           >
             <span className="text-xl mb-1">🖼️</span>
-            <span className="text-[11px] font-semibold text-[#484848]">
+            <span className="text-[11px] font-semibold text-[#334155]">
               + Add Photo
             </span>
           </button>
         )}
       </div>
 
-      {error && <p className="text-[11px] text-[#FF385C] font-semibold mt-1">{error}</p>}
+      {error && <p className="text-[11px] text-[#EA580C] font-semibold mt-1">{error}</p>}
 
       <input
         ref={inputRef}

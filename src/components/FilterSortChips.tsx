@@ -2,6 +2,7 @@
 
 import { useLanguageMode } from "@/lib/i18n";
 import { WorkerSortOption } from "@/lib/workerQueries";
+import { IconCamera, IconCheck } from "@/components/Icons";
 
 interface FilterSortChipsProps {
   sortBy: WorkerSortOption;
@@ -38,18 +39,17 @@ export default function FilterSortChips({
 
   return (
     <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1">
-      {/* Quick Trust & Photo Toggles */}
       <button
         type="button"
         onClick={onToggleVerified}
         aria-pressed={verifiedOnly}
-        className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all active:scale-95 ${
+        className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border tap-spring ${
           verifiedOnly
-            ? "bg-[#ECFDF5] text-[#008A05] border-[#A7F3D0] shadow-xs"
-            : "bg-white text-[#484848] border-[#EBEBEB] hover:border-[#222222]"
+            ? "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0] shadow-xs"
+            : "bg-white text-[#334155] border-[#E8E3DA] hover:border-[#0F172A]"
         }`}
       >
-        <span>✓</span>
+        <IconCheck className="w-3.5 h-3.5" />
         <span>{lang === "te" ? "ధృవీకరించినవి" : "Verified"}</span>
       </button>
 
@@ -57,19 +57,18 @@ export default function FilterSortChips({
         type="button"
         onClick={onTogglePhotos}
         aria-pressed={photosOnly}
-        className={`shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all active:scale-95 ${
+        className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold border tap-spring ${
           photosOnly
-            ? "bg-[#FFF1F3] text-[#FF385C] border-[#FFCCD5] shadow-xs"
-            : "bg-white text-[#484848] border-[#EBEBEB] hover:border-[#222222]"
+            ? "bg-[#FFF7ED] text-[#EA580C] border-[#FED7AA] shadow-xs"
+            : "bg-white text-[#334155] border-[#E8E3DA] hover:border-[#0F172A]"
         }`}
       >
-        <span>🖼️</span>
+        <IconCamera className="w-3.5 h-3.5" />
         <span>{lang === "te" ? "ఫోటోలు ఉన్నవి" : "With Photos"}</span>
       </button>
 
-      <div className="h-4 w-px bg-[#EBEBEB] shrink-0 mx-0.5" />
+      <div className="h-4 w-px bg-[#E8E3DA] shrink-0 mx-0.5" />
 
-      {/* Sort Pills */}
       {SORT_OPTIONS.filter((opt) => !opt.requiresArea || showAreaSort).map((opt) => {
         const active = sortBy === opt.id;
         return (
@@ -78,10 +77,10 @@ export default function FilterSortChips({
             type="button"
             onClick={() => onSortChange(opt.id)}
             aria-pressed={active}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all active:scale-95 whitespace-nowrap ${
+            className={`shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold border tap-spring whitespace-nowrap ${
               active
-                ? "bg-[#222222] text-white border-[#222222] shadow-xs"
-                : "bg-white text-[#717171] border-[#EBEBEB] hover:text-[#222222]"
+                ? "bg-[#0F172A] text-white border-[#0F172A] shadow-xs"
+                : "bg-white text-[#64748B] border-[#E8E3DA] hover:text-[#0F172A]"
             }`}
           >
             {lang === "te" ? opt.te : opt.en}

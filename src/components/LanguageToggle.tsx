@@ -17,8 +17,8 @@ export default function LanguageToggle({
 
   const wrapperClass =
     variant === "hero"
-      ? "inline-flex items-center bg-black/20 backdrop-blur-md border border-white/25 rounded-full p-0.5"
-      : "inline-flex items-center bg-[#F7F7F7] border border-[#EBEBEB] rounded-full p-0.5";
+      ? "inline-flex items-center bg-white/10 backdrop-blur-md border border-white/15 rounded-full p-0.5"
+      : "inline-flex items-center bg-[#F3EFE8] border border-[#E8E3DA] rounded-full p-0.5";
 
   return (
     <div role="group" aria-label="Language mode" className={wrapperClass}>
@@ -26,12 +26,12 @@ export default function LanguageToggle({
         const active = mode === opt.id;
         const activeClass =
           variant === "hero"
-            ? "bg-white text-[#222222] shadow-xs"
-            : "bg-[#222222] text-white shadow-xs";
+            ? "bg-[#EA580C] text-white shadow-xs"
+            : "bg-[#0F172A] text-white shadow-xs";
         const inactiveClass =
           variant === "hero"
-            ? "text-white/85 hover:text-white"
-            : "text-[#717171] hover:text-[#222222]";
+            ? "text-slate-300 hover:text-white"
+            : "text-[#64748B] hover:text-[#0F172A]";
 
         return (
           <button

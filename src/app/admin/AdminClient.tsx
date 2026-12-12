@@ -233,31 +233,31 @@ export default function AdminClient({
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
       {message && (
-        <div className="fixed top-20 right-6 bg-[#222222] text-white text-sm px-5 py-3 rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.18)] z-50 animate-fade-in flex items-center gap-2 border border-white/10">
+        <div className="fixed top-20 right-6 bg-[#0F172A] text-white text-sm px-5 py-3 rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.18)] z-50 animate-fade-in flex items-center gap-2 border border-white/10">
           {message}
         </div>
       )}
 
       {/* Top Banner & Single-Page Module Switcher */}
-      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-4">
+      <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E8E3DA] shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#222222] tracking-tight">Platform Analytics & Directory</h2>
-            <p className="text-xs sm:text-sm text-[#717171] mt-0.5">Instant 0ms switching across workers, trades, areas & reports</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Platform Analytics & Directory</h2>
+            <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">Instant 0ms switching across workers, trades, areas & reports</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {activeTab !== "workers" && (
               <button
                 type="button"
                 onClick={() => void loadModule(activeTab, true)}
-                className="bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] px-3.5 py-2.5 rounded-full text-xs font-bold transition"
+                className="bg-[#FBF9F5] hover:bg-[#E8E3DA] text-[#0F172A] border border-[#E8E3DA] px-3.5 py-2.5 rounded-full text-xs font-bold transition"
               >
                 ↻ Sync Live
               </button>
             )}
             <Link
               href="/admin/worker/new"
-              className="inline-flex items-center gap-2 bg-[#FF385C] hover:bg-[#E00B41] active:bg-[#D7043A] text-white px-5 py-2.5 rounded-full font-semibold text-sm shadow-[0_2px_8px_rgba(255,56,92,0.25)] transition active:scale-95"
+              className="inline-flex items-center gap-2 bg-[#EA580C] hover:bg-[#C2410C] active:bg-[#9A3412] text-white px-5 py-2.5 rounded-full font-semibold text-sm shadow-[0_2px_8px_rgba(255,56,92,0.25)] transition active:scale-95"
             >
               <span>➕</span> Add New Worker
             </Link>
@@ -278,8 +278,8 @@ export default function AdminClient({
               onClick={() => switchTab(t.id)}
               className={`px-4 py-2 rounded-full text-xs font-bold border transition-all active:scale-95 ${
                 activeTab === t.id
-                  ? "bg-[#222222] text-white border-[#222222] shadow-xs"
-                  : "bg-[#F7F7F7] text-[#484848] border-[#EBEBEB] hover:border-[#222222]"
+                  ? "bg-[#0F172A] text-white border-[#0F172A] shadow-xs"
+                  : "bg-[#FBF9F5] text-[#334155] border-[#E8E3DA] hover:border-[#0F172A]"
               }`}
             >
               {t.label}
@@ -291,7 +291,7 @@ export default function AdminClient({
       {/* JIT Sub-Modules */}
       {activeTab === "categories" && (
         loadingModule === "categories" && !loadedModules.categories ? (
-          <div className="bg-white rounded-2xl border border-[#EBEBEB] p-8 space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E8E3DA] p-8 space-y-3">
             <div className="skeleton h-6 w-48 rounded" />
             <div className="skeleton h-32 w-full rounded-xl" />
           </div>
@@ -302,7 +302,7 @@ export default function AdminClient({
 
       {activeTab === "localities" && (
         loadingModule === "localities" && !loadedModules.localities ? (
-          <div className="bg-white rounded-2xl border border-[#EBEBEB] p-8 space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E8E3DA] p-8 space-y-3">
             <div className="skeleton h-6 w-48 rounded" />
             <div className="skeleton h-32 w-full rounded-xl" />
           </div>
@@ -313,7 +313,7 @@ export default function AdminClient({
 
       {activeTab === "reports" && (
         loadingModule === "reports" && !loadedModules.reports ? (
-          <div className="bg-white rounded-2xl border border-[#EBEBEB] p-8 space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E8E3DA] p-8 space-y-3">
             <div className="skeleton h-6 w-48 rounded" />
             <div className="skeleton h-32 w-full rounded-xl" />
           </div>
@@ -327,14 +327,14 @@ export default function AdminClient({
 
       {/* Pending Worker Edit Link Requests */}
       {editRequests.length > 0 && (
-        <div className="bg-white border border-[#FFCCD5] rounded-2xl p-5 shadow-[0_2px_10px_rgba(255,56,92,0.08)] space-y-3">
+        <div className="bg-white border border-[#FED7AA] rounded-2xl p-5 shadow-[0_2px_10px_rgba(255,56,92,0.08)] space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-[#222222] flex items-center gap-2">
+              <h3 className="text-sm font-bold text-[#0F172A] flex items-center gap-2">
                 <span>📩</span>
                 <span>Worker Edit Link Requests ({editRequests.length})</span>
               </h3>
-              <p className="text-xs text-[#717171]">
+              <p className="text-xs text-[#64748B]">
                 Workers waiting for their 1-tap WhatsApp self-edit link
               </p>
             </div>
@@ -346,8 +346,8 @@ export default function AdminClient({
                 className="py-3 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
               >
                 <div>
-                  <span className="text-sm font-bold text-[#222222]">{req.workerName}</span>
-                  <span className="text-xs text-[#717171] ml-2 font-mono">+91 {req.phone}</span>
+                  <span className="text-sm font-bold text-[#0F172A]">{req.workerName}</span>
+                  <span className="text-xs text-[#64748B] ml-2 font-mono">+91 {req.phone}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -362,7 +362,7 @@ export default function AdminClient({
                     type="button"
                     disabled={isPending}
                     onClick={() => handleGenerateEditLink(req.workerId)}
-                    className="bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] px-3 py-1.5 rounded-full text-xs font-semibold transition disabled:opacity-50"
+                    className="bg-[#FBF9F5] hover:bg-[#E8E3DA] text-[#0F172A] border border-[#E8E3DA] px-3 py-1.5 rounded-full text-xs font-semibold transition disabled:opacity-50"
                   >
                     Copy / Open
                   </button>
@@ -370,7 +370,7 @@ export default function AdminClient({
                     type="button"
                     disabled={isPending}
                     onClick={() => handleDismissEditRequest(req.phone)}
-                    className="text-xs font-semibold text-[#717171] hover:text-[#222222] px-2 py-1"
+                    className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A] px-2 py-1"
                   >
                     Dismiss
                   </button>
@@ -384,39 +384,39 @@ export default function AdminClient({
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Active Workers */}
-        <div className="bg-white p-5 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition group">
+        <div className="bg-white p-5 rounded-2xl border border-[#E8E3DA] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition group">
           <div className="flex justify-between items-start">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#717171]">Active Workers</span>
-            <div className="w-8 h-8 rounded-full bg-[#FFF1F3] text-[#FF385C] flex items-center justify-center text-sm font-bold">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Active Workers</span>
+            <div className="w-8 h-8 rounded-full bg-[#FFF7ED] text-[#EA580C] flex items-center justify-center text-sm font-bold">
               👥
             </div>
           </div>
-          <p className="text-3xl font-extrabold text-[#222222] mt-3 tracking-tight">{activeCount}</p>
-          <p className="text-xs text-[#008A05] font-medium mt-1">Live in search results</p>
+          <p className="text-3xl font-extrabold text-[#0F172A] mt-3 tracking-tight">{activeCount}</p>
+          <p className="text-xs text-[#059669] font-medium mt-1">Live in search results</p>
         </div>
 
         {/* Pending Approvals */}
-        <div className="bg-white p-5 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition group">
+        <div className="bg-white p-5 rounded-2xl border border-[#E8E3DA] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition group">
           <div className="flex justify-between items-start">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#717171]">Pending Review</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Pending Review</span>
             <div className="w-8 h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold">
               ⏳
             </div>
           </div>
           <p className="text-3xl font-extrabold text-amber-600 mt-3 tracking-tight">{pendingCount}</p>
-          <p className="text-xs text-[#717171] font-medium mt-1">Awaiting verification</p>
+          <p className="text-xs text-[#64748B] font-medium mt-1">Awaiting verification</p>
         </div>
 
         {/* Profile Views */}
-        <div className="bg-white p-5 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition group">
+        <div className="bg-white p-5 rounded-2xl border border-[#E8E3DA] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition group">
           <div className="flex justify-between items-start">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#717171]">Profile Views</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Profile Views</span>
             <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
               👀
             </div>
           </div>
-          <p className="text-3xl font-extrabold text-[#222222] mt-3 tracking-tight">{metrics.views || 0}</p>
-          <div className="flex items-center gap-2 text-xs text-[#717171] mt-1">
+          <p className="text-3xl font-extrabold text-[#0F172A] mt-3 tracking-tight">{metrics.views || 0}</p>
+          <div className="flex items-center gap-2 text-xs text-[#64748B] mt-1">
             <span>24h: <strong>{metrics.timeStats?.views?.d1 || 0}</strong></span>
             <span>•</span>
             <span>7d: <strong>{metrics.timeStats?.views?.d7 || 0}</strong></span>
@@ -424,9 +424,9 @@ export default function AdminClient({
         </div>
 
         {/* Direct Inquiries */}
-        <div className="bg-white p-5 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition group">
+        <div className="bg-white p-5 rounded-2xl border border-[#E8E3DA] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition group">
           <div className="flex justify-between items-start">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#717171]">Direct Calls & WA</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Direct Calls & WA</span>
             <div className="w-8 h-8 rounded-full bg-[#E8FBF0] text-[#25D366] flex items-center justify-center text-sm font-bold">
               💬
             </div>
@@ -434,7 +434,7 @@ export default function AdminClient({
           <p className="text-3xl font-extrabold text-[#25D366] mt-3 tracking-tight">
             {(metrics.calls || 0) + (metrics.clicks || 0)}
           </p>
-          <div className="flex items-center gap-2 text-xs text-[#717171] mt-1">
+          <div className="flex items-center gap-2 text-xs text-[#64748B] mt-1">
             <span>Calls: <strong>{metrics.calls || 0}</strong></span>
             <span>•</span>
             <span>WA: <strong>{metrics.clicks || 0}</strong></span>
@@ -445,11 +445,11 @@ export default function AdminClient({
       {/* Directory Management Table */}
       <div className="space-y-4">
         {/* Filters Header Pill */}
-        <div className="bg-white p-4 rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col md:flex-row gap-3 justify-between items-center">
+        <div className="bg-white p-4 rounded-2xl border border-[#E8E3DA] shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col md:flex-row gap-3 justify-between items-center">
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
             {/* Pill Search */}
             <div className="relative flex-1 md:w-72">
-              <span className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#717171]">
+              <span className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-[#64748B]">
                 🔍
               </span>
               <input
@@ -457,7 +457,7 @@ export default function AdminClient({
                 placeholder="Search name, Telugu, or phone..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#F7F7F7] border border-[#EBEBEB] rounded-full pl-9 pr-4 py-2 text-sm text-[#222222] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#222222] transition"
+                className="w-full bg-[#FBF9F5] border border-[#E8E3DA] rounded-full pl-9 pr-4 py-2 text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition"
               />
             </div>
 
@@ -465,7 +465,7 @@ export default function AdminClient({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-[#F7F7F7] border border-[#EBEBEB] rounded-full px-4 py-2 text-sm font-medium text-[#484848] focus:outline-none focus:bg-white focus:border-[#222222] transition cursor-pointer"
+              className="bg-[#FBF9F5] border border-[#E8E3DA] rounded-full px-4 py-2 text-sm font-medium text-[#334155] focus:outline-none focus:bg-white focus:border-[#0F172A] transition cursor-pointer"
             >
               <option value="ALL">All Statuses</option>
               <option value="APPROVED">Approved Only</option>
@@ -475,17 +475,17 @@ export default function AdminClient({
             </select>
           </div>
 
-          <div className="text-xs text-[#717171] font-medium self-end md:self-center">
-            Showing <strong className="text-[#222222]">{filteredWorkers.length}</strong> of {workers.length} workers
+          <div className="text-xs text-[#64748B] font-medium self-end md:self-center">
+            Showing <strong className="text-[#0F172A]">{filteredWorkers.length}</strong> of {workers.length} workers
           </div>
         </div>
 
         {/* Master Table Container */}
-        <div className="bg-white rounded-2xl border border-[#EBEBEB] shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden">
+        <div className="bg-white rounded-2xl border border-[#E8E3DA] shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse whitespace-nowrap">
               <thead>
-                <tr className="border-b border-[#EBEBEB] bg-[#FAFAFA] text-xs font-semibold text-[#717171] uppercase tracking-wider">
+                <tr className="border-b border-[#E8E3DA] bg-[#FAFAFA] text-xs font-semibold text-[#64748B] uppercase tracking-wider">
                   <th className="px-5 py-3.5">Worker Profile</th>
                   <th className="px-5 py-3.5">Contact</th>
                   <th className="px-5 py-3.5">Trade & Location</th>
@@ -495,15 +495,15 @@ export default function AdminClient({
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EBEBEB] text-sm">
+              <tbody className="divide-y divide-[#E8E3DA] text-sm">
                 {filteredWorkers.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-12 text-center text-[#717171]">
+                    <td colSpan={7} className="p-12 text-center text-[#64748B]">
                       <div className="text-2xl mb-2">🔍</div>
                       <p className="font-medium text-sm">No workers found matching your query.</p>
                       <button
                         onClick={() => { setSearchQuery(""); setStatusFilter("ALL"); }}
-                        className="mt-3 text-xs text-[#FF385C] font-semibold hover:underline"
+                        className="mt-3 text-xs text-[#EA580C] font-semibold hover:underline"
                       >
                         Clear filters
                       </button>
@@ -515,7 +515,7 @@ export default function AdminClient({
                       {/* Name & Photo */}
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-[#F7F7F7] border border-[#EBEBEB] flex items-center justify-center font-bold text-[#FF385C] text-sm shrink-0 overflow-hidden shadow-inner">
+                          <div className="w-10 h-10 rounded-full bg-[#FBF9F5] border border-[#E8E3DA] flex items-center justify-center font-bold text-[#EA580C] text-sm shrink-0 overflow-hidden shadow-inner">
                             {worker.profilePhotoUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={worker.profilePhotoUrl} alt={worker.fullName} className="w-full h-full object-cover" />
@@ -524,12 +524,12 @@ export default function AdminClient({
                             )}
                           </div>
                           <div>
-                            <Link href={`/worker/${worker.slug}`} target="_blank" className="font-bold text-[#222222] hover:text-[#FF385C] transition flex items-center gap-1.5">
+                            <Link href={`/worker/${worker.slug}`} target="_blank" className="font-bold text-[#0F172A] hover:text-[#EA580C] transition flex items-center gap-1.5">
                               <span>{worker.fullName}</span>
                               <span className="text-[10px] text-[#B0B0B0]">↗</span>
                             </Link>
                             {worker.fullNameTelugu && (
-                              <p className="text-xs text-[#717171]">{worker.fullNameTelugu}</p>
+                              <p className="text-xs text-[#64748B]">{worker.fullNameTelugu}</p>
                             )}
                           </div>
                         </div>
@@ -537,7 +537,7 @@ export default function AdminClient({
 
                       {/* Phone */}
                       <td className="px-5 py-4">
-                        <span className="font-mono text-xs text-[#484848] bg-[#F7F7F7] px-2.5 py-1 rounded-full border border-[#EBEBEB]">
+                        <span className="font-mono text-xs text-[#334155] bg-[#FBF9F5] px-2.5 py-1 rounded-full border border-[#E8E3DA]">
                           {worker.phone}
                         </span>
                       </td>
@@ -545,10 +545,10 @@ export default function AdminClient({
                       {/* Trade & Locality */}
                       <td className="px-5 py-4">
                         <div className="flex flex-col">
-                          <span className="font-medium text-[#222222] text-xs">
+                          <span className="font-medium text-[#0F172A] text-xs">
                             {worker.categories?.map((c: any) => c.nameEnglish).join(", ") || "General"}
                           </span>
-                          <span className="text-[11px] text-[#717171]">
+                          <span className="text-[11px] text-[#64748B]">
                             📍 {worker.locality?.nameEnglish || "Sircilla"}
                           </span>
                         </div>
@@ -557,13 +557,13 @@ export default function AdminClient({
                       {/* Status Badge */}
                       <td className="px-5 py-4">
                         <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                          worker.status === 'APPROVED' ? 'bg-[#ECFDF5] text-[#008A05] border border-[#A7F3D0]' :
+                          worker.status === 'APPROVED' ? 'bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]' :
                           worker.status === 'PENDING' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
                           worker.status === 'INACTIVE' ? 'bg-slate-100 text-slate-700 border border-slate-200' :
                           'bg-red-50 text-red-700 border border-red-200'
                         }`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${
-                            worker.status === 'APPROVED' ? 'bg-[#008A05]' :
+                            worker.status === 'APPROVED' ? 'bg-[#059669]' :
                             worker.status === 'PENDING' ? 'bg-amber-500' :
                             worker.status === 'INACTIVE' ? 'bg-slate-500' : 'bg-red-500'
                           }`} />
@@ -572,13 +572,13 @@ export default function AdminClient({
                       </td>
 
                       {/* Views */}
-                      <td className="px-5 py-4 text-center font-semibold text-[#484848] text-xs">
+                      <td className="px-5 py-4 text-center font-semibold text-[#334155] text-xs">
                         {worker.profileViews || 0}
                       </td>
 
                       {/* Interactions */}
                       <td className="px-5 py-4 text-center text-xs">
-                        <div className="inline-flex items-center gap-2 bg-[#F7F7F7] px-2.5 py-1 rounded-full border border-[#EBEBEB]">
+                        <div className="inline-flex items-center gap-2 bg-[#FBF9F5] px-2.5 py-1 rounded-full border border-[#E8E3DA]">
                           <span className="text-blue-600 font-semibold" title="Phone Calls">📞 {worker.callClicks || 0}</span>
                           <span className="text-[#B0B0B0]">|</span>
                           <span className="text-[#25D366] font-semibold" title="WhatsApp Clicks">💬 {worker.whatsappClicks || 0}</span>
@@ -592,7 +592,7 @@ export default function AdminClient({
                             <button
                               onClick={() => handleApprove(worker.id, worker.fullName)}
                               disabled={isPending}
-                              className="bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#008A05] px-3 py-1.5 rounded-full text-xs font-bold transition disabled:opacity-50"
+                              className="bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] px-3 py-1.5 rounded-full text-xs font-bold transition disabled:opacity-50"
                             >
                               Approve
                             </button>
@@ -609,7 +609,7 @@ export default function AdminClient({
                           <button
                             onClick={() => handleReject(worker.id, worker.fullName)}
                             disabled={isPending}
-                            className="bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#717171] px-3 py-1.5 rounded-full text-xs font-semibold transition disabled:opacity-50"
+                            className="bg-[#FBF9F5] hover:bg-[#E8E3DA] text-[#64748B] px-3 py-1.5 rounded-full text-xs font-semibold transition disabled:opacity-50"
                           >
                             Revoke
                           </button>
@@ -626,8 +626,8 @@ export default function AdminClient({
                           disabled={isPending}
                           className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition disabled:opacity-50 ${
                             worker.communityVerified
-                              ? "bg-[#FFF1F3] text-[#FF385C] border-[#FFCCD5]"
-                              : "bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#717171] border-[#EBEBEB]"
+                              ? "bg-[#FFF7ED] text-[#EA580C] border-[#FED7AA]"
+                              : "bg-[#FBF9F5] hover:bg-[#E8E3DA] text-[#64748B] border-[#E8E3DA]"
                           }`}
                           title="Toggle Local Vouch / Community Trusted badge"
                         >
@@ -644,7 +644,7 @@ export default function AdminClient({
                         </button>
                         <Link
                           href={`/admin/worker/${worker.id}/edit`}
-                          className="inline-block bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] px-3 py-1.5 rounded-full text-xs font-semibold transition"
+                          className="inline-block bg-[#FBF9F5] hover:bg-[#E8E3DA] text-[#0F172A] border border-[#E8E3DA] px-3 py-1.5 rounded-full text-xs font-semibold transition"
                         >
                           Edit
                         </Link>
@@ -678,24 +678,24 @@ export default function AdminClient({
           }}
         >
           <div
-            className={`bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-[#EBEBEB] space-y-4 ${
+            className={`bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-[#E8E3DA] space-y-4 ${
               editLinkClosing ? "animate-modal-out" : "animate-modal-in"
             }`}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-bold text-[#222222]">
+                <h3 className="text-base font-bold text-[#0F172A]">
                   1-Tap Worker Edit Link
                 </h3>
-                <p className="text-xs text-[#717171] mt-0.5">
-                  For <span className="font-semibold text-[#222222]">{editLinkModal.workerName}</span> • Valid for 30 days
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  For <span className="font-semibold text-[#0F172A]">{editLinkModal.workerName}</span> • Valid for 30 days
                 </p>
               </div>
               <button
                 type="button"
                 onClick={closeEditLinkModal}
-                className="w-8 h-8 rounded-full border border-[#EBEBEB] flex items-center justify-center text-[#717171] hover:text-[#222222] transition-colors"
+                className="w-8 h-8 rounded-full border border-[#E8E3DA] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] transition-colors"
                 aria-label="Close"
               >
                 ✕
@@ -707,7 +707,7 @@ export default function AdminClient({
               readOnly
               value={editLinkModal.url}
               onClick={(e) => (e.target as HTMLInputElement).select()}
-              className="w-full bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#484848] focus:outline-none"
+              className="w-full bg-[#FBF9F5] border border-[#E8E3DA] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#334155] focus:outline-none"
             />
 
             <div className="flex flex-wrap gap-2">
@@ -721,7 +721,7 @@ export default function AdminClient({
                     showMessage("⚠️ Select and copy the link manually.");
                   }
                 }}
-                className="flex-1 bg-[#222222] hover:bg-black text-white py-2.5 px-3 rounded-full text-xs font-semibold transition"
+                className="flex-1 bg-[#0F172A] hover:bg-black text-white py-2.5 px-3 rounded-full text-xs font-semibold transition"
               >
                 Copy Link
               </button>
@@ -739,7 +739,7 @@ export default function AdminClient({
                 href={editLinkModal.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#FF385C] border border-[#FFCCD5] py-2.5 rounded-full text-xs font-bold text-center transition"
+                className="w-full bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#EA580C] border border-[#FED7AA] py-2.5 rounded-full text-xs font-bold text-center transition"
               >
                 Open Worker Portal ↗
               </a>

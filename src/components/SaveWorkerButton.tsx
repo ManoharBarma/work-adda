@@ -9,6 +9,7 @@ import {
   subscribeSavedWorkers,
   toggleSavedWorker,
 } from "@/lib/savedWorkers";
+import { IconHeart } from "@/components/Icons";
 
 interface ToastState {
   message: string;
@@ -63,7 +64,7 @@ export default function SaveWorkerButton({
     if (next) {
       setPopping(true);
       setTimeout(() => setPopping(false), 400);
-      showToast("❤️ Saved to your list");
+      showToast("Saved to your shortlist");
     } else {
       showToast("Removed from saved");
     }
@@ -76,28 +77,18 @@ export default function SaveWorkerButton({
         onClick={handleClick}
         aria-label={saved ? "Remove from saved workers" : "Save worker"}
         title={saved ? "Saved" : "Save worker"}
-        className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all active:scale-90 ${
+        className={`w-9 h-9 rounded-full border flex items-center justify-center tap-spring ${
           saved
-            ? "bg-[#FFF1F3] border-[#FFCCD5] text-[#FF385C]"
-            : "bg-white/95 border-[#EBEBEB] text-[#717171] hover:text-[#FF385C] hover:border-[#FFCCD5]"
+            ? "bg-[#FFF7ED] border-[#FED7AA] text-[#EA580C]"
+            : "bg-white/95 border-[#E8E3DA] text-[#64748B] hover:text-[#EA580C] hover:border-[#FED7AA]"
         } ${className}`}
       >
-        <svg
+        <IconHeart
           className={`w-4 h-4 ${popping ? "animate-heart-pop" : ""}`}
-          fill={saved ? "currentColor" : "none"}
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2.1"
-            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-          />
-        </svg>
+          filled={saved}
+        />
       </button>
 
-      {/* Floating Toast (portaled to body so ancestor transforms never clip/offset fixed positioning) */}
       {toast &&
         typeof document !== "undefined" &&
         createPortal(
@@ -107,7 +98,7 @@ export default function SaveWorkerButton({
           >
             <div
               key={toast.key}
-              className={`bg-[#222222] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg ${
+              className={`bg-[#0F172A] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-white/10 ${
                 toast.exiting ? "animate-toast-out" : "animate-toast-in"
               }`}
             >
@@ -131,12 +122,12 @@ export function SavedNavBadge() {
   return (
     <Link
       href="/saved"
-      className="inline-flex items-center gap-1.5 bg-white border border-[#EBEBEB] hover:border-[#FF385C]/50 text-[#222222] text-xs font-semibold px-3.5 py-2 rounded-full shadow-xs transition-all active:scale-95"
+      className="inline-flex items-center gap-1.5 bg-white border border-[#E8E3DA] hover:border-[#EA580C]/50 text-[#0F172A] text-xs font-bold px-3.5 py-2 rounded-full shadow-xs tap-spring"
     >
-      <span className="text-[#FF385C]">❤️</span>
+      <IconHeart className="w-3.5 h-3.5 text-[#EA580C]" filled />
       <span>Saved</span>
       {count > 0 && (
-        <span className="bg-[#FF385C] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+        <span className="bg-[#EA580C] text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full leading-none">
           {count}
         </span>
       )}

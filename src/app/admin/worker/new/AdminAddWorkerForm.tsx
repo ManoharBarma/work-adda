@@ -70,7 +70,7 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
       {message && (
         <div className={`p-4 rounded-xl text-xs font-semibold border ${
           message.type === 'success' 
-            ? 'bg-[#ECFDF5] text-[#008A05] border-[#A7F3D0]' 
+            ? 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]' 
             : 'bg-red-50 text-red-700 border-red-200'
         }`}>
           {message.text}
@@ -80,8 +80,8 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
       {/* Names (English + Telugu) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#484848] mb-1">
-            Full Name (English) <span className="text-[#FF385C]">*</span>
+          <label className="block text-xs font-semibold text-[#334155] mb-1">
+            Full Name (English) <span className="text-[#EA580C]">*</span>
           </label>
           <input 
             name="fullName" 
@@ -91,12 +91,12 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
             onChange={(e) => setFullName(e.target.value)}
             onBlur={() => handleNameBlur(fullName, setFullNameTelugu)}
             placeholder="e.g. Ramesh Kumar"
-            className="w-full bg-[#F7F7F7] border border-[#EBEBEB] px-3.5 py-2.5 rounded-xl text-sm text-[#222222] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#222222] transition" 
+            className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition" 
           />
-          <p className="text-[11px] text-[#717171] mt-1">Blurring auto-populates Telugu name</p>
+          <p className="text-[11px] text-[#64748B] mt-1">Blurring auto-populates Telugu name</p>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#484848] mb-1">
+          <label className="block text-xs font-semibold text-[#334155] mb-1">
             Full Name (Telugu)
           </label>
           <input 
@@ -105,7 +105,7 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
             value={fullNameTelugu}
             onChange={(e) => setFullNameTelugu(e.target.value)}
             placeholder="e.g. రమేష్ కుమార్"
-            className="w-full bg-[#F7F7F7] border border-[#EBEBEB] px-3.5 py-2.5 rounded-xl text-sm text-[#222222] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#222222] transition" 
+            className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition" 
           />
         </div>
       </div>
@@ -113,8 +113,8 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
       {/* Phone & WhatsApp */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#484848] mb-1">
-            Phone Number (10 digits) <span className="text-[#FF385C]">*</span>
+          <label className="block text-xs font-semibold text-[#334155] mb-1">
+            Phone Number (10 digits) <span className="text-[#EA580C]">*</span>
           </label>
           <input 
             name="phone" 
@@ -122,11 +122,11 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
             required 
             pattern="[789][0-9]{9}" 
             placeholder="9876543210"
-            className="w-full bg-[#F7F7F7] border border-[#EBEBEB] px-3.5 py-2.5 rounded-xl text-sm text-[#222222] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#222222] transition font-mono" 
+            className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition font-mono" 
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#484848] mb-1">
+          <label className="block text-xs font-semibold text-[#334155] mb-1">
             WhatsApp Number (Optional)
           </label>
           <input 
@@ -134,24 +134,24 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
             type="tel" 
             pattern="[789][0-9]{9}" 
             placeholder="Same as phone if empty"
-            className="w-full bg-[#F7F7F7] border border-[#EBEBEB] px-3.5 py-2.5 rounded-xl text-sm text-[#222222] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#222222] transition font-mono" 
+            className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition font-mono" 
           />
         </div>
       </div>
 
       {/* Categories selection */}
       <div>
-        <label className="block text-xs font-semibold text-[#484848] mb-1.5">
-          Select Categories (Trades) <span className="text-[#FF385C]">*</span>
+        <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+          Select Categories (Trades) <span className="text-[#EA580C]">*</span>
         </label>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-[#FAFAFA] border border-[#EBEBEB] p-3 rounded-2xl max-h-48 overflow-y-auto">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-[#FAFAFA] border border-[#E8E3DA] p-3 rounded-2xl max-h-48 overflow-y-auto">
           {categories.map(c => (
-            <label key={c.id} className="flex items-center gap-2 p-2 rounded-xl bg-white border border-[#EBEBEB] hover:border-[#222222] transition cursor-pointer text-xs font-medium text-[#222222]">
+            <label key={c.id} className="flex items-center gap-2 p-2 rounded-xl bg-white border border-[#E8E3DA] hover:border-[#0F172A] transition cursor-pointer text-xs font-medium text-[#0F172A]">
               <input 
                 type="checkbox" 
                 name="category" 
                 value={c.slug} 
-                className="rounded accent-[#FF385C] text-[#FF385C] focus:ring-[#FF385C] w-4 h-4" 
+                className="rounded accent-[#EA580C] text-[#EA580C] focus:ring-[#EA580C] w-4 h-4" 
               />
               <span className="truncate">{c.icon} {c.nameEnglish}</span>
             </label>
@@ -162,15 +162,15 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
       {/* Locality & Experience */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-[#484848] mb-1">
-            Locality in Sircilla <span className="text-[#FF385C]">*</span>
+          <label className="block text-xs font-semibold text-[#334155] mb-1">
+            Locality in Sircilla <span className="text-[#EA580C]">*</span>
           </label>
           <select 
             name="locality" 
             required 
             value={selectedLocalityId}
             onChange={(e) => setSelectedLocalityId(e.target.value)}
-            className="w-full bg-[#F7F7F7] border border-[#EBEBEB] px-3.5 py-2.5 rounded-xl text-sm text-[#222222] focus:outline-none focus:bg-white focus:border-[#222222] transition cursor-pointer"
+            className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0F172A] transition cursor-pointer"
           >
             <option value="">Select Locality...</option>
             {!hasAllSircilla && (
@@ -186,8 +186,8 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#484848] mb-1">
-            Years of Experience <span className="text-[#FF385C]">*</span>
+          <label className="block text-xs font-semibold text-[#334155] mb-1">
+            Years of Experience <span className="text-[#EA580C]">*</span>
           </label>
           <input 
             name="experience" 
@@ -195,16 +195,16 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
             min="0" 
             required 
             defaultValue="2"
-            className="w-full bg-[#F7F7F7] border border-[#EBEBEB] px-3.5 py-2.5 rounded-xl text-sm text-[#222222] focus:outline-none focus:bg-white focus:border-[#222222] transition" 
+            className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0F172A] transition" 
           />
         </div>
       </div>
 
       {/* Dynamic custom locality */}
       {isOtherLocality && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FFF1F3] p-4 rounded-2xl border border-[#FFD2D9]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#FFF7ED] p-4 rounded-2xl border border-[#FED7AA]">
           <div>
-            <label className="block text-xs font-semibold text-[#FF385C] mb-1">Custom Locality (English)</label>
+            <label className="block text-xs font-semibold text-[#EA580C] mb-1">Custom Locality (English)</label>
             <input 
               name="customLocality" 
               type="text" 
@@ -213,11 +213,11 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
               onChange={(e) => setCustomLocality(e.target.value)}
               onBlur={() => handleNameBlur(customLocality, setCustomLocalityTelugu)}
               placeholder="e.g. New Colony"
-              className="w-full bg-white border border-[#FFD2D9] px-3.5 py-2 rounded-xl text-sm text-[#222222] focus:outline-none focus:border-[#FF385C]" 
+              className="w-full bg-white border border-[#FED7AA] px-3.5 py-2 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-[#EA580C]" 
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#FF385C] mb-1">Custom Locality (Telugu)</label>
+            <label className="block text-xs font-semibold text-[#EA580C] mb-1">Custom Locality (Telugu)</label>
             <input 
               name="customLocalityTelugu" 
               type="text" 
@@ -225,7 +225,7 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
               value={customLocalityTelugu}
               onChange={(e) => setCustomLocalityTelugu(e.target.value)}
               placeholder="e.g. న్యూ కాలనీ"
-              className="w-full bg-white border border-[#FFD2D9] px-3.5 py-2 rounded-xl text-sm text-[#222222] focus:outline-none focus:border-[#FF385C]" 
+              className="w-full bg-white border border-[#FED7AA] px-3.5 py-2 rounded-xl text-sm text-[#0F172A] focus:outline-none focus:border-[#EA580C]" 
             />
           </div>
         </div>
@@ -236,14 +236,14 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
 
       {/* Bio */}
       <div>
-        <label className="block text-xs font-semibold text-[#484848] mb-1">
+        <label className="block text-xs font-semibold text-[#334155] mb-1">
           Bio / Brief Introduction (Optional)
         </label>
         <textarea 
           name="bio" 
           rows={3} 
           placeholder="Brief summary of skills, specialties, or standard charges..."
-          className="w-full bg-[#F7F7F7] border border-[#EBEBEB] px-3.5 py-2.5 rounded-xl text-sm text-[#222222] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#222222] transition"
+          className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition"
         ></textarea>
       </div>
 
@@ -253,7 +253,7 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
       <button 
         type="submit" 
         disabled={isSubmitting}
-        className="w-full bg-[#FF385C] hover:bg-[#E00B41] active:bg-[#D7043A] text-white font-semibold py-3 rounded-full text-sm shadow-[0_2px_8px_rgba(255,56,92,0.25)] transition active:scale-[0.98] disabled:opacity-50"
+        className="w-full bg-[#EA580C] hover:bg-[#C2410C] active:bg-[#9A3412] text-white font-semibold py-3 rounded-full text-sm shadow-[0_2px_8px_rgba(255,56,92,0.25)] transition active:scale-[0.98] disabled:opacity-50"
       >
         {isSubmitting ? "Adding Worker..." : "Add & Auto-Approve Worker"}
       </button>

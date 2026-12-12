@@ -14,7 +14,9 @@ import {
 import { buildSuggestWorkerWhatsAppUrl } from "@/lib/whatsapp";
 import FilterSortChips from "@/components/FilterSortChips";
 import LanguageToggle from "@/components/LanguageToggle";
-import WorkerCard from "@/components/WorkerCard";
+import WorkerCard, { WorkerCardData } from "@/components/WorkerCard";
+import WorkerPreviewSheet from "@/components/WorkerPreviewSheet";
+import { IconArrowLeft, IconGlobe, IconPin } from "@/components/Icons";
 
 interface CategoryExplorerProps {
   category: {
@@ -50,8 +52,8 @@ export default function CategoryExplorer({
   );
   const [verifiedOnly, setVerifiedOnly] = useState(initialVerified);
   const [photosOnly, setPhotosOnly] = useState(initialPhotos);
+  const [previewWorker, setPreviewWorker] = useState<WorkerCardData | null>(null);
 
-  // Sync URL query params cleanly without full page reloads
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams();
@@ -77,7 +79,6 @@ export default function CategoryExplorer({
     return Array.from(map.values());
   }, [workers]);
 
-  // Count workers per locality for quick badges
   const localityCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const loc of localities) {
@@ -114,12 +115,7 @@ export default function CategoryExplorer({
       return { exactResults: filteredExact, fallbackResults: [], usedFallback: false };
     }
 
-    // Fallback: only when the selected area itself has 0 workers in this trade
-    const nearby = sortPublicWorkers(
-      applyExtraFilters(workers),
-      "recommended"
-    ).slice(0, 6);
-
+    const nearby = sortPublicWorkers(applyExtraFilters(workers), "recommended").slice(0, 6);
     return {
       exactResults: [],
       fallbackResults: nearby,
@@ -136,59 +132,59 @@ export default function CategoryExplorer({
   );
 
   return (
-    <main className="min-h-screen bg-[#F7F7F7] pb-24">
-      {/* Sticky Header */}
-      <div className="bg-white border-b border-[#EBEBEB] sticky top-0 z-30 px-4 py-3 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
-        <div className="max-w-lg mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+    <main className="min-h-screen bg-[#FBF9F5] pb-28 md:pb-16">
+      {/* Frosted Sticky Header */}
+      <div className="bg-[#FBF9F5]/90 backdrop-blur-xl border-b border-[#E8E3DA] sticky top-0 z-30 px-4 sm:px-6 py-3">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/"
-              className="w-10 h-10 rounded-full border border-[#EBEBEB] flex items-center justify-center hover:bg-[#F7F7F7] active:scale-95 transition-all text-[#222222] shrink-0"
+              className="w-10 h-10 rounded-xl bg-white border border-[#E8E3DA] flex items-center justify-center hover:border-[#0F172A] tap-spring text-[#0F172A] shrink-0"
               aria-label="Back to home"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M15 19l-7-7 7-7" />
-              </svg>
+              <IconArrowLeft className="w-5 h-5" />
             </Link>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <span className="text-xl shrink-0">{category.icon}</span>
-                <h1 className="text-base font-bold text-[#222222] tracking-tight truncate">
+                <h1 className="text-base sm:text-lg font-extrabold text-[#0F172A] tracking-tight truncate">
                   {titleText.primary}
                 </h1>
               </div>
               {titleText.secondary && (
-                <p className="text-xs text-[#717171] truncate">{titleText.secondary}</p>
+                <p className="text-xs text-[#64748B] truncate leading-relaxed">
+                  {titleText.secondary}
+                </p>
               )}
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <LanguageToggle variant="light" />
-            <span className="text-xs font-bold text-[#FF385C] bg-[#FFF1F3] px-2.5 py-1 rounded-full border border-[#FFCCD5]">
+            <span className="text-xs font-extrabold text-[#EA580C] bg-[#FFF7ED] px-3 py-1 rounded-full border border-[#FED7AA]">
               {exactResults.length}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto">
-        {/* Locality Filter Pills */}
+      <div className="max-w-5xl mx-auto">
         {localities.length > 0 && (
           <nav
             aria-label="Filter by locality"
-            className="px-4 pt-3 pb-2 flex gap-2 overflow-x-auto hide-scrollbar"
+            className="px-4 sm:px-6 pt-3.5 pb-2 flex gap-2 overflow-x-auto hide-scrollbar"
           >
             <button
               type="button"
               onClick={() => setSelectedLocality("")}
-              className={`shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-95 ${
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border tap-spring ${
                 selectedLocality === ""
-                  ? "bg-[#222222] text-white border-[#222222] shadow-xs"
-                  : "bg-white text-[#484848] border-[#EBEBEB] hover:border-[#222222]"
+                  ? "bg-[#0F172A] text-white border-[#0F172A]"
+                  : "bg-white text-[#334155] border-[#E8E3DA] hover:border-[#0F172A]"
               }`}
             >
-              <span>📍 {lang === "te" ? "అన్ని ప్రాంతాలు" : "All Areas"}</span>
+              <IconPin className="w-3.5 h-3.5" />
+              <span>{lang === "te" ? "అన్ని ప్రాంతాలు" : "All Areas"}</span>
               <span className="opacity-75 text-[10px]">({workers.length})</span>
             </button>
 
@@ -201,15 +197,14 @@ export default function CategoryExplorer({
                   key={loc.id}
                   type="button"
                   onClick={() => setSelectedLocality(loc.id)}
-                  className={`shrink-0 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-95 whitespace-nowrap ${
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border tap-spring whitespace-nowrap ${
                     active
-                      ? "bg-[#FF385C] text-white border-[#FF385C] shadow-xs"
-                      : "bg-white text-[#484848] border-[#EBEBEB] hover:border-[#FF385C]/50 hover:text-[#FF385C]"
+                      ? "bg-[#EA580C] text-white border-[#EA580C]"
+                      : "bg-white text-[#334155] border-[#E8E3DA] hover:border-[#EA580C]"
                   }`}
                 >
-                  <span>
-                    {isAllSircillaLocality(loc) ? `🌐 ${locLabel.primary}` : locLabel.primary}
-                  </span>
+                  {isAllSircillaLocality(loc) && <IconGlobe className="w-3.5 h-3.5" />}
+                  <span>{locLabel.primary}</span>
                   <span className="opacity-80 text-[10px]">({count})</span>
                 </button>
               );
@@ -217,16 +212,15 @@ export default function CategoryExplorer({
           </nav>
         )}
 
-        {/* Skills Filter Chips (if category has > 1 skill) */}
         {distinctSkills.length > 1 && (
-          <div className="px-4 pb-2 flex gap-1.5 overflow-x-auto hide-scrollbar">
+          <div className="px-4 sm:px-6 pb-2 flex gap-1.5 overflow-x-auto hide-scrollbar">
             <button
               type="button"
               onClick={() => setSelectedSkill("")}
-              className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold border transition-all ${
+              className={`shrink-0 px-3 py-1 rounded-xl text-[11px] font-bold border transition-all ${
                 selectedSkill === ""
-                  ? "bg-[#FFF1F3] text-[#FF385C] border-[#FFCCD5]"
-                  : "bg-white text-[#717171] border-[#EBEBEB]"
+                  ? "bg-[#FFF7ED] text-[#EA580C] border-[#FED7AA]"
+                  : "bg-white text-[#64748B] border-[#E8E3DA]"
               }`}
             >
               {lang === "te" ? "అన్ని నైపుణ్యాలు" : "All Skills"}
@@ -236,10 +230,10 @@ export default function CategoryExplorer({
                 key={sk.id}
                 type="button"
                 onClick={() => setSelectedSkill(selectedSkill === sk.id ? "" : sk.id)}
-                className={`shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold border transition-all whitespace-nowrap ${
+                className={`shrink-0 px-3 py-1 rounded-xl text-[11px] font-bold border transition-all whitespace-nowrap ${
                   selectedSkill === sk.id
-                    ? "bg-[#FF385C] text-white border-[#FF385C]"
-                    : "bg-white text-[#484848] border-[#EBEBEB] hover:border-[#FF385C]/40"
+                    ? "bg-[#EA580C] text-white border-[#EA580C]"
+                    : "bg-white text-[#334155] border-[#E8E3DA] hover:border-[#EA580C]/50"
                 }`}
               >
                 {pickBilingualText(lang, sk.nameEnglish, sk.nameTelugu).primary}
@@ -248,8 +242,7 @@ export default function CategoryExplorer({
           </div>
         )}
 
-        {/* Sort & Trust Filter Bar */}
-        <div className="px-4 pb-3">
+        <div className="px-4 sm:px-6 pb-3.5">
           <FilterSortChips
             sortBy={sortBy}
             onSortChange={setSortBy}
@@ -261,13 +254,12 @@ export default function CategoryExplorer({
           />
         </div>
 
-        {/* Fallback Notice when exact area/filter has 0 matches */}
         {usedFallback && (
-          <div className="mx-4 mb-3 bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+          <div className="mx-4 sm:mx-6 mb-4 bg-[#FFF7ED] border border-[#FED7AA] rounded-2xl p-4 flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-bold text-amber-900">
+              <p className="text-xs font-bold text-[#0F172A]">
                 {lang === "te"
-                  ? "ఈ ప్రాంతంలో నేరుగా సరిపోలినవారు లేరు — దగ్గరలోని కార్మికులు:"
+                  ? "ఈ ప్రాంతంలో సరిపోలినవారు లేరు — దగ్గరలోని కార్మికులు:"
                   : `No exact matches${activeLocality ? ` in ${activeLocality.nameEnglish}` : ""} — showing nearby in Sircilla`}
               </p>
               <button
@@ -278,67 +270,68 @@ export default function CategoryExplorer({
                   setVerifiedOnly(false);
                   setPhotosOnly(false);
                 }}
-                className="text-[11px] font-bold text-[#FF385C] hover:underline mt-1"
+                className="text-[11px] font-bold text-[#EA580C] hover:underline mt-1"
               >
-                {lang === "te" ? "ఫిల్టర్లు తొలగించండి" : "Clear filters"}
+                Clear filters
               </button>
             </div>
             <a
               href={suggestUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 bg-white border border-amber-300 text-amber-900 text-[11px] font-bold px-3 py-1.5 rounded-full hover:bg-amber-100 transition-colors"
+              className="shrink-0 bg-white border border-[#FED7AA] text-[#EA580C] text-[11px] font-bold px-3.5 py-1.5 rounded-xl hover:bg-[#FFEDD5] transition-colors"
             >
               + Suggest
             </a>
           </div>
         )}
 
-        {/* Results or Complete Empty State */}
-        <div className="px-4 space-y-3">
+        <div className="px-4 sm:px-6">
           {displayedWorkers.length === 0 ? (
-            <div className="bg-white border border-[#EBEBEB] rounded-2xl p-7 text-center shadow-sm mt-2">
-              <div className="w-12 h-12 bg-[#FFF1F3] text-[#FF385C] rounded-full flex items-center justify-center text-2xl mx-auto mb-3 border border-[#FFCCD5]">
+            <div className="bg-white border border-[#E8E3DA] rounded-3xl p-8 text-center shadow-xs mt-2 max-w-lg mx-auto">
+              <div className="w-14 h-14 bg-[#FFF7ED] border border-[#FED7AA] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3">
                 {category.icon}
               </div>
-              <h2 className="font-bold text-[#222222] text-base mb-1">
+              <h2 className="font-extrabold text-[#0F172A] text-base mb-1">
                 {lang === "te" ? "ఇంకా కార్మికులు నమోదు కాలేదు" : "No workers listed here yet"}
               </h2>
-              <p className="text-xs text-[#717171] mb-5 max-w-xs mx-auto">
-                {lang === "te"
-                  ? "మీకు తెలిసిన స్థానిక కార్మికుడిని సూచించండి లేదా ఉచితంగా నమోదు చేసుకోండి."
-                  : "Know a trusted worker here? Suggest them on WhatsApp or join free."}
+              <p className="text-xs text-[#64748B] mb-5 max-w-xs mx-auto leading-relaxed">
+                Know a trusted local worker? Suggest them on WhatsApp or register free.
               </p>
               <div className="flex flex-col sm:flex-row gap-2.5 justify-center">
                 <Link
                   href="/register"
-                  className="bg-[#FF385C] hover:bg-[#E00B41] text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-xs active:scale-95 transition-all"
+                  className="bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold px-5 py-3 rounded-xl tap-spring"
                 >
-                  {lang === "te" ? "కార్మికుడిగా చేరండి" : `Register as ${category.nameEnglish}`}
+                  Register as {category.nameEnglish}
                 </Link>
                 <a
                   href={suggestUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-[#25D366] hover:bg-[#20BA5A] text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-xs active:scale-95 transition-all"
+                  className="bg-[#25D366] hover:bg-[#16A34A] text-white text-xs font-bold px-5 py-3 rounded-xl tap-spring"
                 >
-                  {lang === "te" ? "కార్మికుడిని సూచించండి" : "Suggest a Worker"}
+                  Suggest on WhatsApp
                 </a>
               </div>
             </div>
           ) : (
-            displayedWorkers.map((worker, index) => (
-              <div
-                key={worker.id}
-                className="animate-slide-up"
-                style={{ animationDelay: `${Math.min(index * 45, 320)}ms` }}
-              >
-                <WorkerCard worker={worker} />
-              </div>
-            ))
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {displayedWorkers.map((worker, index) => (
+                <div
+                  key={worker.id}
+                  className="animate-slide-up"
+                  style={{ animationDelay: `${Math.min(index * 40, 280)}ms` }}
+                >
+                  <WorkerCard worker={worker} onQuickPreview={setPreviewWorker} />
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </div>
+
+      <WorkerPreviewSheet worker={previewWorker} onClose={() => setPreviewWorker(null)} />
     </main>
   );
 }

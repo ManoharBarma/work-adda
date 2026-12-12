@@ -67,7 +67,7 @@ export default function WorkPhotoGallery({
             type="button"
             onClick={() => openAt(index)}
             aria-label={`View ${workerName} work photo ${index + 1}`}
-            className="aspect-square rounded-xl overflow-hidden border border-[#EBEBEB] bg-[#F7F7F7] group active:scale-95 transition-transform cursor-zoom-in relative"
+            className="aspect-square rounded-xl overflow-hidden border border-[#E8E3DA] bg-[#FBF9F5] group active:scale-95 transition-transform cursor-zoom-in relative"
           >
             <Image
               src={photo.photoUrl}

@@ -23,12 +23,12 @@ export default async function EditWorkerPage({ params }: { params: { id: string 
     <div className="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#222222] tracking-tight">Edit Worker Profile</h1>
-          <p className="text-xs sm:text-sm text-[#717171] mt-0.5">Updating details for {worker.fullName}</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Edit Worker Profile</h1>
+          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">Updating details for {worker.fullName}</p>
         </div>
         <Link 
           href="/admin" 
-          className="text-xs font-semibold text-[#484848] bg-white border border-[#EBEBEB] px-3.5 py-2 rounded-full hover:bg-[#F7F7F7] transition"
+          className="text-xs font-semibold text-[#334155] bg-white border border-[#E8E3DA] px-3.5 py-2 rounded-full hover:bg-[#FBF9F5] transition"
         >
           ← Back to List
         </Link>

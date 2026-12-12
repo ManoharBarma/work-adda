@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { cleanIndianPhone, formatIndianPhone } from "@/lib/whatsapp";
+import { IconCheck, IconPhone } from "@/components/Icons";
 
 export default function CopyPhoneButton({ phone }: { phone: string }) {
   const [copied, setCopied] = useState(false);
 
-  const cleanPhone = phone.replace(/\D/g, "").slice(-10);
-  const formattedPhone =
-    cleanPhone.length === 10
-      ? `${cleanPhone.slice(0, 5)} ${cleanPhone.slice(5)}`
-      : phone;
+  const cleanPhone = cleanIndianPhone(phone);
+  const formattedPhone = formatIndianPhone(phone);
 
   const handleCopy = async () => {
     try {
@@ -29,7 +28,7 @@ export default function CopyPhoneButton({ phone }: { phone: string }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Ignore clipboard failure silently
+      // Ignore clipboard failure
     }
   };
 
@@ -38,22 +37,22 @@ export default function CopyPhoneButton({ phone }: { phone: string }) {
       type="button"
       onClick={handleCopy}
       aria-label={`Copy phone number ${formattedPhone}`}
-      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all active:scale-95 ${
+      className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border tap-spring ${
         copied
-          ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#008A05]"
-          : "bg-[#F7F7F7] border-[#EBEBEB] text-[#222222] hover:border-[#222222]"
+          ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#059669]"
+          : "bg-[#FBF9F5] border-[#E8E3DA] text-[#0F172A] hover:border-[#0F172A]"
       }`}
     >
       {copied ? (
         <>
-          <span>✓</span>
-          <span>Copied • కాపీ అయింది</span>
+          <IconCheck className="w-3.5 h-3.5" />
+          <span>Copied · కాపీ అయింది</span>
         </>
       ) : (
         <>
-          <span>📞</span>
-          <span>{formattedPhone}</span>
-          <span className="text-[10px] text-[#717171] font-normal">• Tap to copy</span>
+          <IconPhone className="w-3.5 h-3.5 text-[#EA580C]" />
+          <span className="font-mono">+91 {formattedPhone}</span>
+          <span className="text-[10px] text-[#64748B] font-semibold">Tap to copy</span>
         </>
       )}
     </button>

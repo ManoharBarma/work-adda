@@ -5,7 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { pickBilingualText, useLanguageMode } from "@/lib/i18n";
-import { PublicCategorySummary, PublicLocalitySummary, PublicWorkerItem } from "@/lib/workerQueries";
+import {
+  PublicCategorySummary,
+  PublicLocalitySummary,
+  PublicWorkerItem,
+} from "@/lib/workerQueries";
+import { IconCheck, IconClose, IconPin, IconSearch } from "@/components/Icons";
 
 interface OmniSearchBarProps {
   initialQuery?: string;
@@ -44,7 +49,6 @@ export default function OmniSearchBar({
     setQuery(initialQuery);
   }, [initialQuery]);
 
-  // Close dropdown on outside click
   useEffect(() => {
     const handlePointerDown = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -55,7 +59,6 @@ export default function OmniSearchBar({
     return () => document.removeEventListener("mousedown", handlePointerDown);
   }, []);
 
-  // Debounced type-ahead suggestions
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
@@ -89,7 +92,7 @@ export default function OmniSearchBar({
       } finally {
         setLoading(false);
       }
-    }, 160);
+    }, 150);
 
     return () => {
       clearTimeout(timer);
@@ -115,8 +118,8 @@ export default function OmniSearchBar({
 
   const placeholder =
     lang === "te"
-      ? "ఎలక్ట్రీషియన్, ప్లంబర్, పెయింటర్, ప్రాంతం..."
-      : "Search electrician, current, tap, plumber...";
+      ? "ఎలక్ట్రీషియన్, కూలి, డ్రైవర్, ప్లంబర్, ప్రాంతం..."
+      : "Try electrician, current, kuli, driver, tap...";
 
   return (
     <div ref={containerRef} className="relative w-full">
@@ -124,23 +127,13 @@ export default function OmniSearchBar({
         <div
           className={
             variant === "hero"
-              ? "bg-white rounded-full p-2 pl-4 shadow-[0_6px_22px_rgba(0,0,0,0.18)] flex items-center gap-2 border border-white/60 transition-all focus-within:ring-2 focus-within:ring-black/20"
-              : "bg-white rounded-full p-1.5 pl-4 shadow-xs border border-[#EBEBEB] flex items-center gap-2 focus-within:ring-2 focus-within:ring-[#FF385C]/20 focus-within:border-[#FF385C] transition-all"
+              ? "bg-white rounded-2xl p-1.5 pl-4 shadow-[0_14px_34px_rgba(15,23,42,0.22)] flex items-center gap-2.5 border border-white/80 focus-within:ring-2 focus-within:ring-[#EA580C] transition-all"
+              : "bg-white rounded-2xl p-1.5 pl-3.5 shadow-xs border border-[#E8E3DA] flex items-center gap-2 focus-within:ring-2 focus-within:ring-[#EA580C]/20 focus-within:border-[#EA580C] transition-all"
           }
         >
-          <svg
-            className={`${variant === "hero" ? "w-5 h-5" : "w-4 h-4"} text-[#717171] shrink-0`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2.2"
-              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-            />
-          </svg>
+          <IconSearch
+            className={`${variant === "hero" ? "w-5 h-5" : "w-4 h-4"} text-[#64748B] shrink-0`}
+          />
           <input
             type="text"
             value={query}
@@ -156,8 +149,8 @@ export default function OmniSearchBar({
             }}
             placeholder={placeholder}
             aria-label="Search workers, trades, or areas"
-            className={`w-full bg-transparent text-[#222222] placeholder-[#717171] focus:outline-none ${
-              variant === "hero" ? "text-sm" : "text-xs"
+            className={`w-full bg-transparent text-[#0F172A] placeholder-[#64748B] focus:outline-none ${
+              variant === "hero" ? "text-sm font-medium" : "text-xs font-medium"
             }`}
           />
           {query && (
@@ -169,27 +162,26 @@ export default function OmniSearchBar({
                 setResults(EMPTY_RESULTS);
               }}
               aria-label="Clear search"
-              className="w-6 h-6 rounded-full bg-[#F2F2F2] hover:bg-[#EBEBEB] text-[#484848] flex items-center justify-center text-xs shrink-0 transition-colors"
+              className="w-7 h-7 rounded-xl bg-[#F3EFE8] hover:bg-[#E8E3DA] text-[#334155] flex items-center justify-center shrink-0 transition-colors"
             >
-              ✕
+              <IconClose className="w-3.5 h-3.5" />
             </button>
           )}
           <button
             type="submit"
             className={`${
               variant === "hero"
-                ? "bg-[#FF385C] hover:bg-[#E00B41] px-4 py-2.5"
-                : "bg-[#222222] hover:bg-black px-4 py-2"
-            } active:scale-95 text-white font-semibold text-xs rounded-full transition-all shrink-0 shadow-sm`}
+                ? "bg-[#EA580C] hover:bg-[#C2410C] px-5 py-3"
+                : "bg-[#0F172A] hover:bg-[#1E293B] px-4 py-2"
+            } tap-spring text-white font-bold text-xs rounded-xl shrink-0 shadow-xs`}
           >
             {lang === "te" ? "వెతుకు" : "Search"}
           </button>
         </div>
       </form>
 
-      {/* Instant Bilingual + Tenglish Dropdown */}
       {showDropdown && (
-        <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-[#EBEBEB] shadow-[0_12px_32px_rgba(0,0,0,0.16)] overflow-hidden z-50 text-left animate-modal-in">
+        <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-[#E8E3DA] shadow-[0_18px_40px_rgba(15,23,42,0.18)] overflow-hidden z-50 text-left animate-modal-in">
           {loading && !hasMatches ? (
             <div className="p-4 space-y-2.5">
               <div className="skeleton h-4 w-1/3 rounded" />
@@ -198,7 +190,7 @@ export default function OmniSearchBar({
             </div>
           ) : !hasMatches ? (
             <div className="p-4 text-center">
-              <p className="text-xs font-semibold text-[#484848]">
+              <p className="text-xs font-semibold text-[#334155]">
                 {lang === "te"
                   ? `"${query}" కోసం తక్షణ ఫలితాలు లేవు`
                   : `No instant matches for "${query}"`}
@@ -206,20 +198,19 @@ export default function OmniSearchBar({
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#FF385C] hover:underline"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#EA580C] hover:underline"
               >
                 {lang === "te" ? "పూర్తి జాబితాలో వెతకండి →" : "Search full directory →"}
               </button>
             </div>
           ) : (
-            <div className="max-h-80 overflow-y-auto divide-y divide-[#F0F0F0]">
-              {/* Matching Categories */}
+            <div className="max-h-80 overflow-y-auto divide-y divide-[#F3EFE8]">
               {results.categories.length > 0 && (
-                <div className="p-2.5">
-                  <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#717171]">
+                <div className="p-3">
+                  <p className="px-1.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                     {lang === "te" ? "సేవలు" : "Services"}
                   </p>
-                  <div className="flex flex-wrap gap-1.5 px-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {results.categories.map((cat) => {
                       const catText = pickBilingualText(lang, cat.nameEnglish, cat.nameTelugu);
                       return (
@@ -231,12 +222,12 @@ export default function OmniSearchBar({
                               : `/category/${cat.slug}`
                           }
                           onClick={() => setOpen(false)}
-                          className="inline-flex items-center gap-1.5 bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#222222] border border-[#FFCCD5] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors"
+                          className="inline-flex items-center gap-1.5 bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#0F172A] border border-[#FED7AA] px-3 py-1.5 rounded-xl text-xs font-bold transition-colors"
                         >
                           <span>{cat.icon}</span>
                           <span>{catText.primary}</span>
                           {cat.workerCount > 0 && (
-                            <span className="text-[10px] font-bold text-[#FF385C]">
+                            <span className="text-[10px] font-extrabold text-[#EA580C]">
                               {cat.workerCount}
                             </span>
                           )}
@@ -247,21 +238,20 @@ export default function OmniSearchBar({
                 </div>
               )}
 
-              {/* Matching Localities */}
               {results.localities.length > 0 && (
-                <div className="p-2.5">
-                  <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#717171]">
+                <div className="p-3">
+                  <p className="px-1.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                     {lang === "te" ? "ప్రాంతాలు" : "Areas"}
                   </p>
-                  <div className="flex flex-wrap gap-1.5 px-1">
+                  <div className="flex flex-wrap gap-1.5">
                     {results.localities.map((loc) => (
                       <Link
                         key={loc.id}
-                        href={`/search?q=${encodeURIComponent(loc.nameEnglish)}`}
+                        href={`/search?locality=${encodeURIComponent(loc.id)}`}
                         onClick={() => setOpen(false)}
-                        className="inline-flex items-center gap-1 bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] px-3 py-1.5 rounded-full text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 bg-[#FBF9F5] hover:bg-[#F3EFE8] text-[#0F172A] border border-[#E8E3DA] px-3 py-1.5 rounded-xl text-xs font-bold transition-colors"
                       >
-                        <span>📍</span>
+                        <IconPin className="w-3.5 h-3.5 text-[#EA580C]" />
                         <span>{pickBilingualText(lang, loc.nameEnglish, loc.nameTelugu).primary}</span>
                       </Link>
                     ))}
@@ -269,10 +259,9 @@ export default function OmniSearchBar({
                 </div>
               )}
 
-              {/* Matching Workers */}
               {results.workers.length > 0 && (
                 <div className="p-2">
-                  <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#717171]">
+                  <p className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                     {lang === "te" ? "కార్మికులు" : "Workers"}
                   </p>
                   {results.workers.map((w) => {
@@ -285,7 +274,7 @@ export default function OmniSearchBar({
                         key={w.id}
                         href={`/worker/${w.slug}`}
                         onClick={() => setOpen(false)}
-                        className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#F7F7F7] transition-colors"
+                        className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#FBF9F5] transition-colors"
                       >
                         {w.profilePhotoUrl ? (
                           <Image
@@ -294,29 +283,29 @@ export default function OmniSearchBar({
                             width={36}
                             height={36}
                             unoptimized
-                            className="w-9 h-9 rounded-full object-cover border border-[#FFCCD5] shrink-0"
+                            className="w-9 h-9 rounded-xl object-cover border border-[#E8E3DA] shrink-0"
                           />
                         ) : (
-                          <div className="w-9 h-9 rounded-full bg-[#FFF1F3] text-[#FF385C] font-bold text-sm flex items-center justify-center border border-[#FFCCD5] shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-[#0F172A] text-white font-bold text-sm flex items-center justify-center shrink-0">
                             {w.fullName.charAt(0).toUpperCase()}
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-xs font-bold text-[#222222] truncate">
+                            <span className="text-xs font-bold text-[#0F172A] truncate">
                               {name.primary}
                             </span>
                             {w.mobileVerified && (
-                              <span className="text-[10px] font-bold text-[#008A05] bg-[#ECFDF5] px-1.5 py-0.5 rounded-full shrink-0">
-                                ✓
+                              <span className="w-4 h-4 rounded-full bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
+                                <IconCheck className="w-2.5 h-2.5" />
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-[#717171] truncate">
-                            {[trade, w.locality?.nameEnglish].filter(Boolean).join(" • ")}
+                          <p className="text-[11px] text-[#64748B] truncate">
+                            {[trade, w.locality?.nameEnglish].filter(Boolean).join(" · ")}
                           </p>
                         </div>
-                        <span className="text-xs text-[#B0B0B0]">→</span>
+                        <span className="text-xs font-bold text-[#EA580C]">→</span>
                       </Link>
                     );
                   })}

@@ -13,6 +13,15 @@ import WorkPhotoGallery from "@/components/WorkPhotoGallery";
 import CopyPhoneButton from "@/components/CopyPhoneButton";
 import WorkerCard from "@/components/WorkerCard";
 import LanguageToggle from "@/components/LanguageToggle";
+import {
+  IconArrowLeft,
+  IconCamera,
+  IconCheck,
+  IconFlame,
+  IconGlobe,
+  IconPin,
+  IconShieldCheck,
+} from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
@@ -57,7 +66,7 @@ export default async function WorkerProfilePage({
     notFound();
   }
 
-  const categoryNames = data.categories.map((c) => c.nameEnglish).join(", ");
+  const categoryNames = data.categories.map((c) => c.nameEnglish).join(" · ");
   const categorySlug = data.categories[0]?.slug || "";
   const categoryIds = data.categories.map((c) => c.id);
   const similarWorkers = await getSimilarWorkersForProfile(
@@ -69,31 +78,30 @@ export default async function WorkerProfilePage({
   const { visitingCharge, cleanBio } = parseWorkerBio(data.bio);
   const about =
     cleanBio ||
-    "Experienced and reliable worker available for work in Sircilla. Contact directly for availability and rates.";
+    "Experienced and reliable worker available in Sircilla. Call or WhatsApp directly for availability and rates.";
+  const totalInquiries = (data.callClicks || 0) + (data.whatsappClicks || 0);
 
   return (
-    <main className="min-h-screen bg-[#F7F7F7] pb-32">
-      {/* Airbnb-style Sticky Header */}
-      <div className="bg-white border-b border-[#EBEBEB] sticky top-0 z-30 px-4 py-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
-        <div className="max-w-lg mx-auto flex items-center justify-between">
+    <main className="min-h-screen bg-[#FBF9F5] pb-32">
+      {/* Frosted Sticky Header */}
+      <div className="bg-[#FBF9F5]/90 backdrop-blur-xl border-b border-[#E8E3DA] sticky top-0 z-30 px-4 sm:px-6 py-3">
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
           <Link
             href={categorySlug ? `/category/${categorySlug}` : "/"}
-            className="w-10 h-10 rounded-full border border-[#EBEBEB] flex items-center justify-center hover:bg-[#F7F7F7] active:scale-95 transition-all text-[#222222]"
+            className="w-10 h-10 rounded-xl bg-white border border-[#E8E3DA] flex items-center justify-center hover:border-[#0F172A] tap-spring text-[#0F172A] shrink-0"
             aria-label="Back to workers list"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M15 19l-7-7 7-7" />
-            </svg>
+            <IconArrowLeft className="w-5 h-5" />
           </Link>
 
-          <div className="text-center">
-            <h1 className="text-sm font-bold text-[#222222] tracking-tight truncate max-w-[180px]">
+          <div className="text-center min-w-0">
+            <h1 className="text-sm font-extrabold text-[#0F172A] tracking-tight truncate">
               {data.fullName}
             </h1>
-            <p className="text-[11px] text-[#717171]">Worker Profile • ప్రొఫైల్</p>
+            <p className="text-[11px] text-[#64748B]">Sircilla Craft Profile</p>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             <LanguageToggle variant="light" />
             <SaveWorkerButton workerId={data.id} className="w-10 h-10" />
             <WorkerShareButton
@@ -106,112 +114,131 @@ export default async function WorkerProfilePage({
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4 mt-5 space-y-4">
-        {/* Profile Card */}
-        <div className="bg-white rounded-2xl border border-[#EBEBEB] p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)] text-center relative overflow-hidden">
-          {/* Top subtle highlight */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#FF385C] via-[#FF5A5F] to-[#E00B41]" />
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 mt-5 space-y-4">
+        {/* Hero Profile Card */}
+        <div className="bg-white rounded-3xl border border-[#E8E3DA] overflow-hidden shadow-[0_8px_28px_rgba(15,23,42,0.06)]">
+          <div className="bg-[#0F172A] px-6 py-6 text-white relative overflow-hidden">
+            <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-[#EA580C]/25 blur-2xl pointer-events-none" />
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-4 text-center sm:text-left">
+              {data.profilePhotoUrl ? (
+                <Image
+                  src={data.profilePhotoUrl}
+                  alt={data.fullName}
+                  width={88}
+                  height={88}
+                  unoptimized
+                  className="w-22 h-22 rounded-2xl object-cover mx-auto sm:mx-0 border-2 border-white/25 shadow-md shrink-0"
+                />
+              ) : (
+                <div className="w-20 h-20 rounded-2xl bg-[#EA580C] text-white flex items-center justify-center font-extrabold text-3xl mx-auto sm:mx-0 shadow-md shrink-0">
+                  {data.fullName.charAt(0).toUpperCase()}
+                </div>
+              )}
 
-          {/* Large Avatar */}
-          {data.profilePhotoUrl ? (
-            <Image
-              src={data.profilePhotoUrl}
-              alt={data.fullName}
-              width={96}
-              height={96}
-              unoptimized
-              className="w-24 h-24 rounded-full object-cover mx-auto mb-3 border-2 border-[#FFCCD5] shadow-sm"
-            />
-          ) : (
-            <div className="w-24 h-24 bg-gradient-to-br from-[#FFF1F3] to-[#FFE4E8] text-[#FF385C] rounded-full flex items-center justify-center font-bold text-3xl mx-auto mb-3 border-2 border-[#FFCCD5] shadow-sm">
-              {data.fullName.charAt(0).toUpperCase()}
+              <div className="flex-1 min-w-0 space-y-1.5">
+                <h2 className="text-2xl font-extrabold tracking-tight text-white">
+                  {data.fullName}
+                </h2>
+                {data.fullNameTelugu && (
+                  <p className="text-sm text-slate-300 font-medium leading-relaxed">
+                    {data.fullNameTelugu}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-1">
+                  <span className="inline-flex items-center bg-[#EA580C] text-white px-3 py-1 rounded-full text-xs font-bold">
+                    {categoryNames}
+                  </span>
+                  {data.mobileVerified && (
+                    <span className="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-1 rounded-full text-xs font-bold">
+                      <IconCheck className="w-3 h-3" />
+                      <span>Verified</span>
+                    </span>
+                  )}
+                  {data.communityVerified && (
+                    <span className="inline-flex items-center gap-1 bg-white/10 text-[#FED7AA] border border-white/20 px-2.5 py-1 rounded-full text-xs font-bold">
+                      <IconShieldCheck className="w-3.5 h-3.5" />
+                      <span>Local Vouch</span>
+                    </span>
+                  )}
+                  {totalInquiries > 0 && (
+                    <span className="inline-flex items-center gap-1 bg-white/10 text-slate-200 px-2.5 py-1 rounded-full text-xs font-bold">
+                      <IconFlame className="w-3.5 h-3.5 text-[#FB923C]" />
+                      <span>{totalInquiries} Contacts</span>
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
-          )}
-
-          <div className="flex items-center justify-center gap-1.5 mb-1">
-            <h2 className="text-2xl font-bold text-[#222222] tracking-tight">{data.fullName}</h2>
-            {data.mobileVerified && (
-              <span title="Verified Worker">
-                <svg className="w-5 h-5 text-[#008A05]" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-              </span>
-            )}
           </div>
 
-          {data.fullNameTelugu && (
-            <h3 className="text-base font-medium text-[#717171] mb-2">{data.fullNameTelugu}</h3>
-          )}
+          <div className="p-5 sm:p-6 space-y-4">
+            <div className="flex justify-center sm:justify-start">
+              <CopyPhoneButton phone={data.phone} />
+            </div>
 
-          <div className="flex flex-col items-center gap-2 mb-4">
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-              <div className="inline-flex items-center gap-1.5 bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] px-3.5 py-1 rounded-full text-xs font-bold">
-                <span>🛠️</span>
-                <span>{categoryNames}</span>
+            <div className={`grid gap-3 ${visitingCharge ? "grid-cols-3" : "grid-cols-2"}`}>
+              <div className="bg-[#FBF9F5] rounded-2xl p-3.5 border border-[#E8E3DA]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block">
+                  Experience
+                </span>
+                <span className="text-base font-extrabold text-[#0F172A] mt-0.5 block">
+                  {data.experienceYears} {data.experienceYears === 1 ? "Year" : "Years"}
+                </span>
+                <span className="text-[11px] text-[#64748B]">అనుభవం</span>
               </div>
-              {data.communityVerified && (
-                <div className="inline-flex items-center gap-1 bg-[#ECFDF5] text-[#008A05] border border-[#A7F3D0] px-3 py-1 rounded-full text-xs font-bold">
-                  <span>★</span>
-                  <span>Local Vouch • స్థానిక నమ్మకం</span>
+
+              <div className="bg-[#FBF9F5] rounded-2xl p-3.5 border border-[#E8E3DA]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block">
+                  Area
+                </span>
+                <span className="text-xs font-extrabold text-[#0F172A] flex items-center gap-1 mt-1 truncate">
+                  {isAllSircillaLocality(data.locality) ? (
+                    <IconGlobe className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
+                  ) : (
+                    <IconPin className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
+                  )}
+                  <span className="truncate">{data.locality.nameEnglish}</span>
+                </span>
+                <span className="text-[11px] text-[#64748B] block truncate mt-0.5 leading-relaxed">
+                  {data.locality.nameTelugu}
+                </span>
+              </div>
+
+              {visitingCharge && (
+                <div className="bg-[#ECFDF5] rounded-2xl p-3.5 border border-[#A7F3D0]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#059669] block">
+                    Start Rate
+                  </span>
+                  <span className="text-sm font-extrabold text-[#059669] block truncate mt-0.5">
+                    {visitingCharge}
+                  </span>
+                  <span className="text-[11px] text-[#059669]/80 block truncate">ప్రారంభ ఛార్జీ</span>
                 </div>
               )}
             </div>
-            <CopyPhoneButton phone={data.phone} />
-          </div>
-
-          {/* Highlights Row */}
-          <div className={`grid gap-3 pt-4 border-t border-[#EBEBEB] ${visitingCharge ? "grid-cols-3" : "grid-cols-2"}`}>
-            <div className="bg-[#F7F7F7] rounded-xl p-3 border border-[#EBEBEB]/70">
-              <span className="text-xs text-[#717171] block mb-0.5">Experience (అనుభవం)</span>
-              <span className="text-base font-extrabold text-[#222222]">
-                {data.experienceYears} {data.experienceYears === 1 ? "Year" : "Years"}
-              </span>
-            </div>
-            <div className="bg-[#F7F7F7] rounded-xl p-3 border border-[#EBEBEB]/70">
-              <span className="text-xs text-[#717171] block mb-0.5">Location (ప్రాంతం)</span>
-              <span
-                className="text-xs font-bold text-[#222222] truncate block"
-                title={`${data.locality.nameEnglish} (${data.locality.nameTelugu})`}
-              >
-                {isAllSircillaLocality(data.locality) ? `🌐 ${data.locality.nameEnglish}` : data.locality.nameEnglish}
-              </span>
-              <span className="text-[10px] text-[#717171] block truncate">
-                {data.locality.nameTelugu}
-              </span>
-            </div>
-            {visitingCharge && (
-              <div className="bg-[#ECFDF5] rounded-xl p-3 border border-[#A7F3D0]">
-                <span className="text-xs text-[#008A05] block mb-0.5">Starting Rate</span>
-                <span className="text-sm font-extrabold text-[#008A05] block truncate" title={visitingCharge}>
-                  {visitingCharge}
-                </span>
-                <span className="text-[10px] text-[#008A05]/80 block truncate">ప్రారంభ ఛార్జీ</span>
-              </div>
-            )}
           </div>
         </div>
 
         {/* About Section */}
-        <div className="bg-white rounded-2xl border border-[#EBEBEB] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-base">📝</span>
-            <h3 className="text-base font-bold text-[#222222]">About (గురించి)</h3>
-          </div>
-          <p className="text-sm text-[#484848] leading-relaxed whitespace-pre-line">{about}</p>
+        <div className="bg-white rounded-2xl border border-[#E8E3DA] p-5 shadow-xs">
+          <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#64748B] mb-2">
+            About · గురించి
+          </h3>
+          <p className="text-sm text-[#334155] leading-relaxed whitespace-pre-line">{about}</p>
         </div>
 
-        {/* Skills Section */}
+        {/* Skills */}
         {skills.length > 0 && (
-          <div className="bg-white rounded-2xl border border-[#EBEBEB] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-base">⭐</span>
-              <h3 className="text-base font-bold text-[#222222]">Skills &amp; Services (నైపుణ్యాలు)</h3>
-            </div>
+          <div className="bg-white rounded-2xl border border-[#E8E3DA] p-5 shadow-xs">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#64748B] mb-3">
+              Skills &amp; Services · నైపుణ్యాలు
+            </h3>
             <div className="flex flex-wrap gap-2">
               {skills.map((skill, index) => (
                 <span
                   key={index}
-                  className="bg-[#F7F7F7] text-[#222222] border border-[#EBEBEB] px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-xs hover:border-[#222222] transition-colors"
+                  className="bg-[#FBF9F5] text-[#0F172A] border border-[#E8E3DA] px-3.5 py-1.5 rounded-xl text-xs font-bold"
                 >
                   {skill}
                 </span>
@@ -220,51 +247,51 @@ export default async function WorkerProfilePage({
           </div>
         )}
 
-        {/* Work Gallery Section */}
+        {/* Work Gallery */}
         {data.workPhotos && data.workPhotos.length > 0 && (
-          <div className="bg-white rounded-2xl border border-[#EBEBEB] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+          <div className="bg-white rounded-2xl border border-[#E8E3DA] p-5 shadow-xs">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-base">🖼️</span>
-                <h3 className="text-base font-bold text-[#222222]">Work Photos (పని ఫోటోలు)</h3>
-              </div>
-              <span className="text-[11px] text-[#717171]">Tap to zoom</span>
+              <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
+                <IconCamera className="w-4 h-4 text-[#EA580C]" />
+                <span>Work Photos · పని ఫోటోలు</span>
+              </h3>
+              <span className="text-[11px] font-semibold text-[#64748B]">Tap to zoom</span>
             </div>
             <WorkPhotoGallery photos={data.workPhotos} workerName={data.fullName} />
           </div>
         )}
 
-        {/* Direct Contact Guarantee / Trust Info */}
-        <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 flex items-start gap-3">
-          <span className="text-xl">🛡️</span>
+        {/* Direct Guarantee */}
+        <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl p-4 flex items-start gap-3">
+          <IconShieldCheck className="w-5 h-5 text-[#059669] shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-xs font-bold text-emerald-900">Direct Contact • Zero Commission</h4>
-            <p className="text-[11px] text-emerald-800 leading-snug mt-0.5">
-              Call or WhatsApp this worker directly. Negotiate rates and schedule work with no middleman fees.
+            <h4 className="text-xs font-extrabold text-[#065F46]">
+              Direct Contact · 0% Commission
+            </h4>
+            <p className="text-[11px] text-[#047857] leading-snug mt-0.5">
+              Speak directly with {data.fullName}, agree on rates, and pay them directly with zero middleman charges.
             </p>
           </div>
         </div>
 
-        {/* Report Profile Issue */}
         <ReportWorkerButton workerId={data.id} workerName={data.fullName} />
 
-        {/* Similar Workers Nearby */}
         {similarWorkers.length > 0 && (
           <section className="pt-2">
-            <div className="flex items-center justify-between mb-2.5 px-1">
-              <h3 className="text-sm font-bold text-[#222222]">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-base font-extrabold text-[#0F172A]">
                 Similar Workers Nearby
               </h3>
               {categorySlug && (
                 <Link
                   href={`/category/${categorySlug}`}
-                  className="text-xs font-bold text-[#FF385C] hover:underline"
+                  className="text-xs font-extrabold text-[#EA580C] hover:underline"
                 >
                   View all →
                 </Link>
               )}
             </div>
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {similarWorkers.map((sim) => (
                 <WorkerCard key={sim.id} worker={sim} />
               ))}
@@ -273,7 +300,6 @@ export default async function WorkerProfilePage({
         )}
       </div>
 
-      {/* Floating Action Buttons & View Tracking */}
       <WorkerActions
         workerId={data.id}
         workerName={data.fullName}

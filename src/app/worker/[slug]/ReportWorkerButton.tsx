@@ -80,7 +80,7 @@ export default function ReportWorkerButton({
         <button
           type="button"
           onClick={handleOpen}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#717171] hover:text-[#FF385C] underline underline-offset-4 transition-colors py-1.5 px-3"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748B] hover:text-[#EA580C] underline underline-offset-4 transition-colors py-1.5 px-3"
         >
           <span>🚩</span>
           <span>Report wrong number or issue • సమస్యను నివేదించండి</span>
@@ -96,7 +96,7 @@ export default function ReportWorkerButton({
         >
           <div
             ref={sheetRef}
-            className={`bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-[#EBEBEB] max-h-[90vh] overflow-y-auto
+            className={`bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-[#E8E3DA] max-h-[90vh] overflow-y-auto
               ${closing
                 ? "sm:animate-modal-out animate-sheet-out"
                 : "sm:animate-modal-in animate-sheet-in"
@@ -104,19 +104,19 @@ export default function ReportWorkerButton({
             onMouseDown={(e) => e.stopPropagation()}
           >
             {/* Drag handle (mobile) */}
-            <div className="w-10 h-1 bg-[#EBEBEB] rounded-full mx-auto mb-4 sm:hidden" />
+            <div className="w-10 h-1 bg-[#E8E3DA] rounded-full mx-auto mb-4 sm:hidden" />
 
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <h3 className="text-base font-bold text-[#222222]">Report Profile Issue</h3>
-                <p className="text-xs text-[#717171] mt-0.5">
-                  Reporting <span className="font-semibold text-[#222222]">{workerName}</span> • ప్రొఫైల్ సమస్య
+                <h3 className="text-base font-bold text-[#0F172A]">Report Profile Issue</h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Reporting <span className="font-semibold text-[#0F172A]">{workerName}</span> • ప్రొఫైల్ సమస్య
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-8 h-8 rounded-full border border-[#EBEBEB] flex items-center justify-center text-[#717171] hover:text-[#222222] hover:bg-[#F7F7F7] transition-colors"
+                className="w-8 h-8 rounded-full border border-[#E8E3DA] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] hover:bg-[#FBF9F5] transition-colors"
                 aria-label="Close"
               >
                 ✕
@@ -125,17 +125,17 @@ export default function ReportWorkerButton({
 
             {submitted ? (
               <div className="text-center py-4 space-y-3">
-                <div className="w-12 h-12 rounded-full bg-[#ECFDF5] text-[#008A05] border border-[#A7F3D0] flex items-center justify-center text-xl mx-auto">
+                <div className="w-12 h-12 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] flex items-center justify-center text-xl mx-auto">
                   ✓
                 </div>
-                <h4 className="text-sm font-bold text-[#222222]">Thank you! Report submitted.</h4>
-                <p className="text-xs text-[#717171] leading-relaxed">
+                <h4 className="text-sm font-bold text-[#0F172A]">Thank you! Report submitted.</h4>
+                <p className="text-xs text-[#64748B] leading-relaxed">
                   Our local team will verify and update this profile shortly. (మీ నివేదికకు ధన్యవాదాలు.)
                 </p>
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="w-full bg-[#222222] hover:bg-black text-white py-2.5 rounded-full text-xs font-semibold transition"
+                  className="w-full bg-[#0F172A] hover:bg-black text-white py-2.5 rounded-full text-xs font-semibold transition"
                 >
                   Done
                 </button>
@@ -143,21 +143,21 @@ export default function ReportWorkerButton({
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 {error && (
-                  <div className="bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] rounded-xl p-3 text-xs font-semibold">
+                  <div className="bg-[#FFF7ED] text-[#EA580C] border border-[#FED7AA] rounded-xl p-3 text-xs font-semibold">
                     ⚠️ {error}
                   </div>
                 )}
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold text-[#222222]">
-                    What is the issue? <span className="text-[#FF385C]">*</span>
+                  <label className="block text-xs font-bold text-[#0F172A]">
+                    What is the issue? <span className="text-[#EA580C]">*</span>
                   </label>
                   {REPORT_REASONS.map((item) => (
                     <label
                       key={item.value}
                       className={`flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${
                         reason === item.value
-                          ? "border-[#FF385C] bg-[#FFF1F3]/50"
-                          : "border-[#EBEBEB] hover:border-[#222222]"
+                          ? "border-[#EA580C] bg-[#FFF7ED]/50"
+                          : "border-[#E8E3DA] hover:border-[#0F172A]"
                       }`}
                     >
                       <input
@@ -166,19 +166,19 @@ export default function ReportWorkerButton({
                         value={item.value}
                         checked={reason === item.value}
                         onChange={() => setReason(item.value)}
-                        className="mt-0.5 accent-[#FF385C]"
+                        className="mt-0.5 accent-[#EA580C]"
                       />
                       <div>
-                        <span className="block text-xs font-semibold text-[#222222]">{item.labelEn}</span>
-                        <span className="block text-[11px] text-[#717171]">{item.labelTe}</span>
+                        <span className="block text-xs font-semibold text-[#0F172A]">{item.labelEn}</span>
+                        <span className="block text-[11px] text-[#64748B]">{item.labelTe}</span>
                       </div>
                     </label>
                   ))}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#222222] mb-1">
-                    Additional Details <span className="font-normal text-[#717171]">(Optional)</span>
+                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                    Additional Details <span className="font-normal text-[#64748B]">(Optional)</span>
                   </label>
                   <textarea
                     rows={2}
@@ -186,7 +186,7 @@ export default function ReportWorkerButton({
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder="Share any helpful details..."
-                    className="w-full border border-[#EBEBEB] rounded-xl px-3.5 py-2.5 text-xs text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] resize-none"
+                    className="w-full border border-[#E8E3DA] rounded-xl px-3.5 py-2.5 text-xs text-[#0F172A] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C] resize-none"
                   />
                 </div>
 
@@ -194,14 +194,14 @@ export default function ReportWorkerButton({
                   <button
                     type="button"
                     onClick={handleClose}
-                    className="flex-1 bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] py-2.5 rounded-full text-xs font-semibold transition"
+                    className="flex-1 bg-[#FBF9F5] hover:bg-[#E8E3DA] text-[#0F172A] py-2.5 rounded-full text-xs font-semibold transition"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="flex-1 bg-[#FF385C] hover:bg-[#E00B41] text-white py-2.5 rounded-full text-xs font-semibold shadow transition disabled:opacity-60"
+                    className="flex-1 bg-[#EA580C] hover:bg-[#C2410C] text-white py-2.5 rounded-full text-xs font-semibold shadow transition disabled:opacity-60"
                   >
                     {isPending ? "Submitting..." : "Submit Report"}
                   </button>

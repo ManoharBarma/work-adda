@@ -1,12 +1,24 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { ALL_SIRCILLA_NAME_EN } from "@/lib/locality";
 import { expandSearchTerms } from "@/lib/searchSynonyms";
 import {
   getHomeDirectoryData,
+  PUBLIC_WORKER_SELECT,
   searchApprovedWorkers,
 } from "@/lib/publicDirectory";
+import { PublicWorkerItem, sortPublicWorkers } from "@/lib/workerQueries";
 
 export const dynamic = "force-dynamic";
+
+function stripInlineAvatar<T extends { profilePhotoUrl?: string | null }>(worker: T): T {
+  return {
+    ...worker,
+    profilePhotoUrl: worker.profilePhotoUrl?.startsWith("data:")
+      ? null
+      : worker.profilePhotoUrl,
+  };
+}
 
 export async function GET(req: Request) {
   try {
@@ -14,6 +26,7 @@ export async function GET(req: Request) {
     const mode = searchParams.get("mode") || "suggest";
     const query = (searchParams.get("q") || "").trim();
     const localityId = (searchParams.get("localityId") || "").trim() || undefined;
+    const categorySlug = (searchParams.get("categorySlug") || "").trim() || undefined;
 
     if (mode === "home") {
       const data = await getHomeDirectoryData(localityId);
@@ -22,6 +35,44 @@ export async function GET(req: Request) {
         categories: data.categories,
         featuredWorkers: data.featuredWorkers,
         totalApprovedWorkers: data.totalApprovedWorkers,
+      });
+    }
+
+    if (mode === "quick_match" && categorySlug) {
+      const localityFilter = localityId
+        ? {
+            OR: [
+              { localityId },
+              {
+                locality: {
+                  nameEnglish: { equals: ALL_SIRCILLA_NAME_EN, mode: "insensitive" as const },
+                },
+              },
+            ],
+          }
+        : {};
+
+      const candidates = await prisma.worker.findMany({
+        where: {
+          status: "APPROVED",
+          categories: { some: { slug: categorySlug } },
+          ...localityFilter,
+        },
+        select: PUBLIC_WORKER_SELECT,
+        take: 15,
+      });
+
+      const ranked = sortPublicWorkers(
+        candidates as unknown as PublicWorkerItem[],
+        "recommended",
+        localityId
+      )
+        .slice(0, 5)
+        .map(stripInlineAvatar);
+
+      return NextResponse.json({
+        success: true,
+        workers: ranked,
       });
     }
 
@@ -79,11 +130,7 @@ export async function GET(req: Request) {
         workerCount: c._count.workers,
       })),
       localities,
-      workers: workers.slice(0, 5).map((w) => ({
-        ...w,
-        // Avoid shipping large inline base64 photo blobs on every type-ahead keystroke
-        profilePhotoUrl: w.profilePhotoUrl?.startsWith("data:") ? null : w.profilePhotoUrl,
-      })),
+      workers: workers.slice(0, 5).map(stripInlineAvatar),
     });
   } catch (error) {
     console.error("Worker Search API error:", error);

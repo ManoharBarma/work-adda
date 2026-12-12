@@ -246,15 +246,15 @@ export default function ManageClient({
 
     return (
       <div className="max-w-md mx-auto px-4 mt-7">
-        <div className="bg-white border border-[#EBEBEB] rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)] space-y-5">
+        <div className="bg-white border border-[#E8E3DA] rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)] space-y-5">
           <div className="text-center">
-            <div className="w-14 h-14 bg-[#FFF1F3] text-[#FF385C] rounded-full flex items-center justify-center text-2xl mx-auto mb-3 border border-[#FFCCD5]">
+            <div className="w-14 h-14 bg-[#FFF7ED] text-[#EA580C] rounded-full flex items-center justify-center text-2xl mx-auto mb-3 border border-[#FED7AA]">
               🔐
             </div>
-            <h2 className="text-lg font-bold text-[#222222]">
+            <h2 className="text-lg font-bold text-[#0F172A]">
               Worker Self-Service Portal
             </h2>
-            <p className="text-xs text-[#717171] mt-1">
+            <p className="text-xs text-[#64748B] mt-1">
               కార్మికుల ప్రొఫైల్ మార్పులు — 100% ఉచితం
             </p>
           </div>
@@ -266,12 +266,12 @@ export default function ManageClient({
           )}
 
           {authError && (
-            <div className="bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] rounded-xl p-3 text-xs font-semibold space-y-2">
+            <div className="bg-[#FFF7ED] text-[#EA580C] border border-[#FED7AA] rounded-xl p-3 text-xs font-semibold space-y-2">
               <p>⚠️ {authError}</p>
               {notRegistered && (
                 <Link
                   href="/register"
-                  className="inline-block bg-[#FF385C] text-white px-4 py-1.5 rounded-full text-[11px] font-bold"
+                  className="inline-block bg-[#EA580C] text-white px-4 py-1.5 rounded-full text-[11px] font-bold"
                 >
                   Register Profile Free →
                 </Link>
@@ -280,7 +280,7 @@ export default function ManageClient({
           )}
 
           {devOtpHint && (
-            <div className="bg-[#ECFDF5] text-[#008A05] border border-[#A7F3D0] rounded-xl p-3 text-xs font-semibold">
+            <div className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] rounded-xl p-3 text-xs font-semibold">
               Dev Mode OTP: <span className="font-mono font-bold">{devOtpHint}</span>
             </div>
           )}
@@ -288,11 +288,11 @@ export default function ManageClient({
           {step === "PHONE" && (
             <form onSubmit={handleCheckPhone} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
                   Registered Mobile Number (మీ మొబైల్ నంబర్)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">
+                  <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#64748B]">
                     +91
                   </span>
                   <input
@@ -304,7 +304,7 @@ export default function ManageClient({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     placeholder="10-digit mobile number"
-                    className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+                    className="w-full border border-[#E8E3DA] rounded-xl pl-12 pr-4 py-3 text-sm text-[#0F172A] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
                   />
                 </div>
               </div>
@@ -312,7 +312,7 @@ export default function ManageClient({
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
+                className="w-full bg-[#EA580C] hover:bg-[#C2410C] text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
               >
                 {isPending ? "Checking..." : "Continue →"}
               </button>
@@ -321,12 +321,12 @@ export default function ManageClient({
 
           {step === "PIN" && (
             <form onSubmit={handlePinLogin} className="space-y-4">
-              <div className="bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl p-3 text-xs text-[#484848]">
-                Welcome back, <strong className="text-[#222222]">{foundWorkerName}</strong> (+91 {cleanPhone})
+              <div className="bg-[#FBF9F5] border border-[#E8E3DA] rounded-xl p-3 text-xs text-[#334155]">
+                Welcome back, <strong className="text-[#0F172A]">{foundWorkerName}</strong> (+91 {cleanPhone})
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
                   Enter Your 4-Digit Edit PIN (4-అంకెల పిన్)
                 </label>
                 <input
@@ -339,14 +339,14 @@ export default function ManageClient({
                   value={pin}
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
                   placeholder="••••"
-                  className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-center text-xl font-mono tracking-[0.6em] text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+                  className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-center text-xl font-mono tracking-[0.6em] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full bg-[#222222] hover:bg-black text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
+                className="w-full bg-[#0F172A] hover:bg-black text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
               >
                 {isPending ? "Verifying..." : "Unlock My Profile ✓"}
               </button>
@@ -359,7 +359,7 @@ export default function ManageClient({
                     setPin("");
                     setAuthError(null);
                   }}
-                  className="font-semibold text-[#717171] hover:text-[#222222]"
+                  className="font-semibold text-[#64748B] hover:text-[#0F172A]"
                 >
                   ← Change number
                 </button>
@@ -369,7 +369,7 @@ export default function ManageClient({
                     setAuthError(null);
                     setStep("LEGACY_LINK");
                   }}
-                  className="font-bold text-[#FF385C] hover:underline"
+                  className="font-bold text-[#EA580C] hover:underline"
                 >
                   Forgot PIN?
                 </button>
@@ -381,10 +381,10 @@ export default function ManageClient({
             linkRequestSent ? (
               <div className="space-y-4 text-center">
                 <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl p-4 space-y-1.5">
-                  <p className="text-sm font-bold text-[#008A05]">
+                  <p className="text-sm font-bold text-[#059669]">
                     ✅ Edit Link Requested for {linkRequestSent.workerName}!
                   </p>
-                  <p className="text-xs text-[#484848] leading-relaxed">
+                  <p className="text-xs text-[#334155] leading-relaxed">
                     Your request for <strong>+91 {linkRequestSent.phone}</strong> is queued with Work Adda Admin. Once you open your WhatsApp link, you can set a <strong>4-digit PIN</strong> for instant login next time!
                   </p>
                 </div>
@@ -407,14 +407,14 @@ export default function ManageClient({
                     setLinkRequestSent(null);
                     setAuthError(null);
                   }}
-                  className="w-full text-xs font-semibold text-[#717171] hover:text-[#222222] py-1"
+                  className="w-full text-xs font-semibold text-[#64748B] hover:text-[#0F172A] py-1"
                 >
                   ← Back
                 </button>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl p-3.5 text-xs text-[#484848] leading-relaxed">
+                <div className="bg-[#FBF9F5] border border-[#E8E3DA] rounded-xl p-3.5 text-xs text-[#334155] leading-relaxed">
                   Hi <strong>{foundWorkerName}</strong> (+91 {cleanPhone}) — request a free <strong>1-tap WhatsApp edit link</strong> from Work Adda Admin (valid 30 days). Once inside, set your 4-digit PIN for instant future logins!
                 </div>
 
@@ -422,7 +422,7 @@ export default function ManageClient({
                   type="button"
                   disabled={isPending}
                   onClick={handleRequestMagicLink}
-                  className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
+                  className="w-full bg-[#EA580C] hover:bg-[#C2410C] text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
                 >
                   {isPending ? "Sending Request..." : "Request 1-Tap WhatsApp Edit Link"}
                 </button>
@@ -432,7 +432,7 @@ export default function ManageClient({
                     type="button"
                     disabled={isPending}
                     onClick={handleRequestOtp}
-                    className="w-full bg-[#222222] hover:bg-black text-white py-3 rounded-full font-bold text-xs shadow transition active:scale-95 disabled:opacity-60"
+                    className="w-full bg-[#0F172A] hover:bg-black text-white py-3 rounded-full font-bold text-xs shadow transition active:scale-95 disabled:opacity-60"
                   >
                     Or Verify via SMS OTP
                   </button>
@@ -444,7 +444,7 @@ export default function ManageClient({
                     setStep("PHONE");
                     setAuthError(null);
                   }}
-                  className="w-full text-xs font-semibold text-[#717171] hover:text-[#222222] py-1"
+                  className="w-full text-xs font-semibold text-[#64748B] hover:text-[#0F172A] py-1"
                 >
                   ← Change mobile number
                 </button>
@@ -455,7 +455,7 @@ export default function ManageClient({
           {step === "OTP" && (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
                   Enter 6-Digit OTP sent to +91 {cleanPhone}
                 </label>
                 <input
@@ -467,14 +467,14 @@ export default function ManageClient({
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   placeholder="6-digit OTP"
-                  className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-center text-lg font-mono tracking-widest text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+                  className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-center text-lg font-mono tracking-widest text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isPending}
-                className="w-full bg-[#222222] hover:bg-black text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
+                className="w-full bg-[#0F172A] hover:bg-black text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
               >
                 {isPending ? "Verifying..." : "Verify & Continue"}
               </button>
@@ -486,16 +486,16 @@ export default function ManageClient({
                   setOtp("");
                   setAuthError(null);
                 }}
-                className="w-full text-xs font-semibold text-[#717171] hover:text-[#222222] py-1"
+                className="w-full text-xs font-semibold text-[#64748B] hover:text-[#0F172A] py-1"
               >
                 ← Change mobile number
               </button>
             </form>
           )}
 
-          <div className="pt-3 border-t border-[#EBEBEB] text-center text-xs text-[#717171]">
+          <div className="pt-3 border-t border-[#E8E3DA] text-center text-xs text-[#64748B]">
             New to Work Adda?{" "}
-            <Link href="/register" className="font-bold text-[#FF385C] hover:underline">
+            <Link href="/register" className="font-bold text-[#EA580C] hover:underline">
               Register Free →
             </Link>
           </div>
@@ -515,28 +515,28 @@ export default function ManageClient({
   return (
     <div className="max-w-lg mx-auto px-4 mt-5 space-y-4">
       {/* Status & Visibility Banner */}
-      <div className="bg-white border border-[#EBEBEB] rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-4">
+      <div className="bg-white border border-[#E8E3DA] rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="text-xs text-[#717171] block">Logged in as +91 {worker.phone}</span>
-            <h2 className="text-lg font-bold text-[#222222]">{worker.fullName}</h2>
+            <span className="text-xs text-[#64748B] block">Logged in as +91 {worker.phone}</span>
+            <h2 className="text-lg font-bold text-[#0F172A]">{worker.fullName}</h2>
           </div>
           <button
             type="button"
             onClick={handleLogout}
             disabled={isPending}
-            className="text-xs font-semibold text-[#717171] hover:text-[#222222] border border-[#EBEBEB] px-3 py-1.5 rounded-full"
+            className="text-xs font-semibold text-[#64748B] hover:text-[#0F172A] border border-[#E8E3DA] px-3 py-1.5 rounded-full"
           >
             Log out
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#EBEBEB]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E8E3DA]">
           <div className="flex items-center gap-2">
             <span
               className={`px-3 py-1 rounded-full text-xs font-bold border ${
                 worker.status === "APPROVED"
-                  ? "bg-[#ECFDF5] text-[#008A05] border-[#A7F3D0]"
+                  ? "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]"
                   : worker.status === "INACTIVE"
                   ? "bg-slate-100 text-slate-700 border-slate-200"
                   : worker.status === "PENDING"
@@ -556,7 +556,7 @@ export default function ManageClient({
             {worker.status === "APPROVED" && (
               <Link
                 href={`/worker/${worker.slug}`}
-                className="text-xs font-semibold text-[#FF385C] hover:underline"
+                className="text-xs font-semibold text-[#EA580C] hover:underline"
               >
                 View Profile ↗
               </Link>
@@ -568,7 +568,7 @@ export default function ManageClient({
               type="button"
               onClick={handleToggleVisibility}
               disabled={isPending}
-              className="px-4 py-1.5 rounded-full text-xs font-semibold border border-[#222222] text-[#222222] hover:bg-[#222222] hover:text-white transition disabled:opacity-60"
+              className="px-4 py-1.5 rounded-full text-xs font-semibold border border-[#0F172A] text-[#0F172A] hover:bg-[#0F172A] hover:text-white transition disabled:opacity-60"
             >
               {worker.status === "APPROVED" ? "Pause Profile" : "Resume Profile"}
             </button>
@@ -583,43 +583,43 @@ export default function ManageClient({
 
         {/* Quick Analytics */}
         <div className="grid grid-cols-3 gap-2 pt-1">
-          <div className="bg-[#F7F7F7] rounded-xl p-2.5 text-center border border-[#EBEBEB]">
-            <span className="text-base font-extrabold text-[#222222] block">
+          <div className="bg-[#FBF9F5] rounded-xl p-2.5 text-center border border-[#E8E3DA]">
+            <span className="text-base font-extrabold text-[#0F172A] block">
               {worker.profileViews || 0}
             </span>
-            <span className="text-[11px] text-[#717171]">Views</span>
+            <span className="text-[11px] text-[#64748B]">Views</span>
           </div>
-          <div className="bg-[#F7F7F7] rounded-xl p-2.5 text-center border border-[#EBEBEB]">
-            <span className="text-base font-extrabold text-[#222222] block">
+          <div className="bg-[#FBF9F5] rounded-xl p-2.5 text-center border border-[#E8E3DA]">
+            <span className="text-base font-extrabold text-[#0F172A] block">
               {worker.callClicks || 0}
             </span>
-            <span className="text-[11px] text-[#717171]">Calls</span>
+            <span className="text-[11px] text-[#64748B]">Calls</span>
           </div>
-          <div className="bg-[#F7F7F7] rounded-xl p-2.5 text-center border border-[#EBEBEB]">
-            <span className="text-base font-extrabold text-[#222222] block">
+          <div className="bg-[#FBF9F5] rounded-xl p-2.5 text-center border border-[#E8E3DA]">
+            <span className="text-base font-extrabold text-[#0F172A] block">
               {worker.whatsappClicks || 0}
             </span>
-            <span className="text-[11px] text-[#717171]">WhatsApp</span>
+            <span className="text-[11px] text-[#64748B]">WhatsApp</span>
           </div>
         </div>
 
         {/* Profile Completeness Strip */}
-        <div className="bg-[#FAFAFA] border border-[#EBEBEB] rounded-xl p-3 space-y-2">
+        <div className="bg-[#FAFAFA] border border-[#E8E3DA] rounded-xl p-3 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-[#222222]">Profile Strength</span>
-            <span className="font-bold text-[#FF385C]">{completedSteps}/4 Ready</span>
+            <span className="font-bold text-[#0F172A]">Profile Strength</span>
+            <span className="font-bold text-[#EA580C]">{completedSteps}/4 Ready</span>
           </div>
           <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-            <span className={hasPhoto ? "text-[#008A05] font-semibold" : "text-[#717171]"}>
+            <span className={hasPhoto ? "text-[#059669] font-semibold" : "text-[#64748B]"}>
               {hasPhoto ? "✓" : "○"} Profile Photo
             </span>
-            <span className={hasWorkPhotos ? "text-[#008A05] font-semibold" : "text-[#717171]"}>
+            <span className={hasWorkPhotos ? "text-[#059669] font-semibold" : "text-[#64748B]"}>
               {hasWorkPhotos ? "✓" : "○"} Work Photos
             </span>
-            <span className={hasRate ? "text-[#008A05] font-semibold" : "text-[#717171]"}>
+            <span className={hasRate ? "text-[#059669] font-semibold" : "text-[#64748B]"}>
               {hasRate ? "✓" : "○"} Starting Rate
             </span>
-            <span className={hasPin ? "text-[#008A05] font-semibold" : "text-[#FF385C] font-semibold"}>
+            <span className={hasPin ? "text-[#059669] font-semibold" : "text-[#EA580C] font-semibold"}>
               {hasPin ? "✓" : "○"} 4-Digit Edit PIN
             </span>
           </div>
@@ -645,12 +645,12 @@ export default function ManageClient({
             type="button"
             onClick={handleSaveOwnEditLink}
             disabled={savingOwnLink}
-            className="w-full bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#008A05] border border-[#A7F3D0] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+            className="w-full bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#059669] border border-[#A7F3D0] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
           >
             <span>🔗 {savingOwnLink ? "Generating..." : "Save My 1-Tap Login Link to WhatsApp"}</span>
           </button>
           {ownLinkMessage && (
-            <p className="text-[11px] text-[#008A05] font-semibold text-center mt-1.5">
+            <p className="text-[11px] text-[#059669] font-semibold text-center mt-1.5">
               {ownLinkMessage}
             </p>
           )}
@@ -662,23 +662,23 @@ export default function ManageClient({
         onSubmit={handleSavePin}
         className={`border rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-3 ${
           hasPin
-            ? "bg-white border-[#EBEBEB]"
-            : "bg-[#FFF1F3] border-[#FFCCD5]"
+            ? "bg-white border-[#E8E3DA]"
+            : "bg-[#FFF7ED] border-[#FED7AA]"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-[#222222]">
+            <h3 className="text-sm font-bold text-[#0F172A]">
               {hasPin ? "Change 4-Digit Edit PIN" : "🔑 Set Your 4-Digit Edit PIN"}
             </h3>
-            <p className="text-[11px] text-[#717171]">
+            <p className="text-[11px] text-[#64748B]">
               Log in anytime with Phone + PIN — 100% free, no admin wait.
             </p>
           </div>
         </div>
 
         {pinSavedMsg && (
-          <div className="bg-[#ECFDF5] text-[#008A05] border border-[#A7F3D0] rounded-xl p-2.5 text-xs font-semibold">
+          <div className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] rounded-xl p-2.5 text-xs font-semibold">
             {pinSavedMsg}
           </div>
         )}
@@ -693,12 +693,12 @@ export default function ManageClient({
             value={newPin}
             onChange={(e) => setNewPin(e.target.value.replace(/\D/g, "").slice(0, 4))}
             placeholder="4 digits"
-            className="w-32 bg-white border border-[#EBEBEB] rounded-xl px-3 py-2.5 text-center text-sm font-mono tracking-[0.4em] text-[#222222] focus:outline-none focus:border-[#FF385C]"
+            className="w-32 bg-white border border-[#E8E3DA] rounded-xl px-3 py-2.5 text-center text-sm font-mono tracking-[0.4em] text-[#0F172A] focus:outline-none focus:border-[#EA580C]"
           />
           <button
             type="submit"
             disabled={isPending}
-            className="flex-1 bg-[#222222] hover:bg-black text-white rounded-xl font-bold text-xs px-4 py-2.5 transition active:scale-95 disabled:opacity-60"
+            className="flex-1 bg-[#0F172A] hover:bg-black text-white rounded-xl font-bold text-xs px-4 py-2.5 transition active:scale-95 disabled:opacity-60"
           >
             {hasPin ? "Update PIN" : "Save 4-Digit PIN"}
           </button>
@@ -708,26 +708,26 @@ export default function ManageClient({
       {/* Edit Form */}
       <form
         action={handleSaveProfile}
-        className="bg-white border border-[#EBEBEB] rounded-2xl p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-4"
+        className="bg-white border border-[#E8E3DA] rounded-2xl p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)] space-y-4"
       >
-        <h3 className="text-base font-bold text-[#222222]">
+        <h3 className="text-base font-bold text-[#0F172A]">
           Edit Profile Details (ప్రొఫైల్ మార్చుకోండి)
         </h3>
 
         {saveMessage && (
-          <div className="bg-[#ECFDF5] text-[#008A05] border border-[#A7F3D0] rounded-xl p-3 text-xs font-semibold">
+          <div className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] rounded-xl p-3 text-xs font-semibold">
             {saveMessage}
           </div>
         )}
 
         {saveError && (
-          <div className="bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] rounded-xl p-3 text-xs font-semibold">
+          <div className="bg-[#FFF7ED] text-[#EA580C] border border-[#FED7AA] rounded-xl p-3 text-xs font-semibold">
             ⚠️ {saveError}
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-bold text-[#222222] mb-1.5">
+          <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
             Full Name (పేరు)
           </label>
           <input
@@ -735,24 +735,24 @@ export default function ManageClient({
             type="text"
             required
             defaultValue={worker.fullName}
-            className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+            className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#222222] mb-1.5">
+          <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
             Telugu Name (తెలుగులో పేరు)
           </label>
           <input
             name="fullNameTelugu"
             type="text"
             defaultValue={worker.fullNameTelugu || ""}
-            className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+            className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#222222] mb-1.5">
+          <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
             WhatsApp Number (వాట్సాప్ నంబర్)
           </label>
           <input
@@ -760,18 +760,18 @@ export default function ManageClient({
             type="tel"
             pattern="^[789]\d{9}$"
             defaultValue={worker.whatsappPhone || worker.phone}
-            className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+            className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#222222] mb-1.5">
+          <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
             Area in Sircilla (ప్రాంతం)
           </label>
           <select
             name="locality"
             defaultValue={worker.localityId}
-            className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] bg-white focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+            className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] bg-white focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
           >
             {!localities.some(isAllSircillaLocality) && (
               <option value={ALL_SIRCILLA_SENTINEL}>
@@ -789,7 +789,7 @@ export default function ManageClient({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#222222] mb-1.5">
+          <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
             Years of Experience (అనుభవం)
           </label>
           <input
@@ -797,21 +797,21 @@ export default function ManageClient({
             type="number"
             min={0}
             defaultValue={worker.experienceYears}
-            className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+            className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
           />
         </div>
 
         <VisitingChargeField initialValue={visitingCharge || ""} />
 
         <div>
-          <label className="block text-xs font-bold text-[#222222] mb-1.5">
+          <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
             About You / Bio (మీ గురించి)
           </label>
           <textarea
             name="bio"
             rows={3}
             defaultValue={cleanBio}
-            className="w-full border border-[#EBEBEB] rounded-xl px-4 py-3 text-sm text-[#222222] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C] resize-none"
+            className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C] resize-none"
           />
         </div>
 
@@ -823,7 +823,7 @@ export default function ManageClient({
         <button
           type="submit"
           disabled={isPending}
-          className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow-md transition active:scale-95 disabled:opacity-60"
+          className="w-full bg-[#EA580C] hover:bg-[#C2410C] text-white py-3.5 rounded-full font-bold text-sm shadow-md transition active:scale-95 disabled:opacity-60"
         >
           {isPending ? "Saving..." : "Save Changes (మార్పులు సేవ్ చేయండి)"}
         </button>
