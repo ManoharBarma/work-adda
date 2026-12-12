@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { sendTrackBeacon } from "@/lib/analyticsClient";
+import { buildWorkerWhatsAppUrl, cleanIndianPhone } from "@/lib/whatsapp";
 
 interface WorkerActionsProps {
   workerId: string;
@@ -18,21 +20,6 @@ function summarizeCategories(category: string): string {
     .filter(Boolean);
   if (parts.length <= 2) return parts.join(", ");
   return `${parts.slice(0, 2).join(", ")} +${parts.length - 2} more`;
-}
-
-function sendTrackBeacon(workerId: string, type: "VIEW" | "CALL" | "WHATSAPP" | "SHARE") {
-  const payload = JSON.stringify({ workerId, type });
-  if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-    const blob = new Blob([payload], { type: "application/json" });
-    navigator.sendBeacon("/api/analytics/track", blob);
-  } else {
-    fetch("/api/analytics/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: payload,
-      keepalive: true,
-    }).catch(() => {});
-  }
 }
 
 export function WorkerShareButton({
@@ -54,7 +41,7 @@ export function WorkerShareButton({
         await navigator.share({ title: workerName, text, url });
         return;
       } catch {
-        // User cancelled or share failed; fall back to clipboard/WhatsApp
+        // User cancelled or share failed; fall back to clipboard
       }
     }
 
@@ -95,7 +82,9 @@ export default function WorkerActions({
   workerName,
   phone,
   whatsappPhone,
-}: Pick<WorkerActionsProps, "workerId" | "workerName" | "phone" | "whatsappPhone">) {
+  category,
+  locality,
+}: WorkerActionsProps) {
   useEffect(() => {
     const viewKey = `workadda_viewed_${workerId}`;
     try {
@@ -107,11 +96,14 @@ export default function WorkerActions({
     sendTrackBeacon(workerId, "VIEW");
   }, [workerId]);
 
-  const cleanCallPhone = phone.replace(/\D/g, "").slice(-10);
-  const cleanWaPhone = (whatsappPhone || phone).replace(/\D/g, "").slice(-10);
-  const waMessage = encodeURIComponent(
-    `Hi ${workerName}, I found you on Work Adda Sircilla. Are you available for work?`
-  );
+  const cleanCallPhone = cleanIndianPhone(phone);
+  const waUrl = buildWorkerWhatsAppUrl({
+    phone,
+    whatsappPhone,
+    workerName,
+    category: summarizeCategories(category),
+    locality,
+  });
 
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-[#EBEBEB] p-3 px-4 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-40">
@@ -133,7 +125,7 @@ export default function WorkerActions({
 
         {/* WhatsApp Button */}
         <a
-          href={`https://wa.me/91${cleanWaPhone}?text=${waMessage}`}
+          href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => sendTrackBeacon(workerId, "WHATSAPP")}

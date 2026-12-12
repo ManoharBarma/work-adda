@@ -30,7 +30,7 @@ export default async function ManagePage({
   const expiredError = searchParams?.error === "expired";
 
   return (
-    <main className="min-h-screen bg-[#F7F7F7] pb-16">
+    <main className="min-h-screen bg-[#F7F7F7] pb-24">
       <div className="bg-white border-b border-[#EBEBEB] sticky top-0 z-30 px-4 py-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
         <div className="max-w-lg mx-auto flex items-center gap-3">
           <Link

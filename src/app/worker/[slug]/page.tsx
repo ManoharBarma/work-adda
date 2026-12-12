@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getWorkerBySlug } from "@/app/actions/worker";
+import { getSimilarWorkersForProfile } from "@/lib/publicDirectory";
 import { isAllSircillaLocality } from "@/lib/locality";
 import { parseWorkerBio } from "@/lib/workerBio";
 import WorkerActions, { WorkerShareButton } from "./WorkerActions";
@@ -10,6 +11,8 @@ import ReportWorkerButton from "./ReportWorkerButton";
 import SaveWorkerButton from "@/components/SaveWorkerButton";
 import WorkPhotoGallery from "@/components/WorkPhotoGallery";
 import CopyPhoneButton from "@/components/CopyPhoneButton";
+import WorkerCard from "@/components/WorkerCard";
+import LanguageToggle from "@/components/LanguageToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +59,12 @@ export default async function WorkerProfilePage({
 
   const categoryNames = data.categories.map((c) => c.nameEnglish).join(", ");
   const categorySlug = data.categories[0]?.slug || "";
+  const categoryIds = data.categories.map((c) => c.id);
+  const similarWorkers = await getSimilarWorkersForProfile(
+    data.id,
+    categoryIds,
+    data.localityId
+  );
   const skills = data.skills.map((ws) => ws.skill.nameEnglish);
   const { visitingCharge, cleanBio } = parseWorkerBio(data.bio);
   const about =
@@ -84,7 +93,8 @@ export default async function WorkerProfilePage({
             <p className="text-[11px] text-[#717171]">Worker Profile • ప్రొఫైల్</p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <LanguageToggle variant="light" />
             <SaveWorkerButton workerId={data.id} className="w-10 h-10" />
             <WorkerShareButton
               workerId={data.id}
@@ -92,15 +102,6 @@ export default async function WorkerProfilePage({
               category={categoryNames}
               locality={data.locality.nameEnglish}
             />
-            <Link
-              href="/"
-              className="w-10 h-10 rounded-full border border-[#EBEBEB] flex items-center justify-center hover:bg-[#F7F7F7] active:scale-95 transition-all text-[#717171]"
-              aria-label="Home"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-              </svg>
-            </Link>
           </div>
         </div>
       </div>
@@ -143,9 +144,17 @@ export default async function WorkerProfilePage({
           )}
 
           <div className="flex flex-col items-center gap-2 mb-4">
-            <div className="inline-flex items-center gap-1.5 bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] px-3.5 py-1 rounded-full text-xs font-bold">
-              <span>🛠️</span>
-              <span>{categoryNames}</span>
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <div className="inline-flex items-center gap-1.5 bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] px-3.5 py-1 rounded-full text-xs font-bold">
+                <span>🛠️</span>
+                <span>{categoryNames}</span>
+              </div>
+              {data.communityVerified && (
+                <div className="inline-flex items-center gap-1 bg-[#ECFDF5] text-[#008A05] border border-[#A7F3D0] px-3 py-1 rounded-full text-xs font-bold">
+                  <span>★</span>
+                  <span>Local Vouch • స్థానిక నమ్మకం</span>
+                </div>
+              )}
             </div>
             <CopyPhoneButton phone={data.phone} />
           </div>
@@ -238,6 +247,30 @@ export default async function WorkerProfilePage({
 
         {/* Report Profile Issue */}
         <ReportWorkerButton workerId={data.id} workerName={data.fullName} />
+
+        {/* Similar Workers Nearby */}
+        {similarWorkers.length > 0 && (
+          <section className="pt-2">
+            <div className="flex items-center justify-between mb-2.5 px-1">
+              <h3 className="text-sm font-bold text-[#222222]">
+                Similar Workers Nearby
+              </h3>
+              {categorySlug && (
+                <Link
+                  href={`/category/${categorySlug}`}
+                  className="text-xs font-bold text-[#FF385C] hover:underline"
+                >
+                  View all →
+                </Link>
+              )}
+            </div>
+            <div className="space-y-3">
+              {similarWorkers.map((sim) => (
+                <WorkerCard key={sim.id} worker={sim} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Floating Action Buttons & View Tracking */}
@@ -246,6 +279,8 @@ export default async function WorkerProfilePage({
         workerName={data.fullName}
         phone={data.phone}
         whatsappPhone={data.whatsappPhone}
+        category={categoryNames}
+        locality={data.locality.nameEnglish}
       />
     </main>
   );

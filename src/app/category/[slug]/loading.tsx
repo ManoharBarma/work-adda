@@ -1,6 +1,6 @@
 export default function CategoryLoading() {
   return (
-    <main className="min-h-screen bg-[#F7F7F7] pb-16">
+    <main className="min-h-screen bg-[#F7F7F7] pb-24">
       {/* Skeleton Header */}
       <div className="bg-white border-b border-[#EBEBEB] px-4 py-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
         <div className="max-w-lg mx-auto flex items-center justify-between">

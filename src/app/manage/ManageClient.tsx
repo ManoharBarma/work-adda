@@ -19,6 +19,7 @@ import {
 import { parseWorkerBio } from "@/lib/workerBio";
 import { ProfilePhotoField, WorkPhotosField } from "@/components/ImageUpload";
 import VisitingChargeField from "@/components/VisitingChargeField";
+import VisitingCardDownload from "@/components/VisitingCardDownload";
 
 interface ManageClientProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -397,6 +398,21 @@ export default function ManageClient({
             <span className="text-[11px] text-[#717171]">WhatsApp</span>
           </div>
         </div>
+
+        {worker.status === "APPROVED" && (
+          <VisitingCardDownload
+            fullName={worker.fullName}
+            fullNameTelugu={worker.fullNameTelugu}
+            phone={worker.phone}
+            categoryNames={
+              Array.isArray(worker.categories)
+                ? worker.categories.map((c: { nameEnglish: string }) => c.nameEnglish).join(", ")
+                : undefined
+            }
+            localityName={worker.locality?.nameEnglish}
+            slug={worker.slug}
+          />
+        )}
       </div>
 
       {/* Edit Form */}
