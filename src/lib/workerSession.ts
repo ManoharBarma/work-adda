@@ -2,9 +2,9 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 
 export const WORKER_SESSION_COOKIE_NAME = "workadda_worker_session";
-export const WORKER_SESSION_TTL_SECONDS = 2 * 60 * 60; // 2 hours
+export const WORKER_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
 const SESSION_TTL_MS = WORKER_SESSION_TTL_SECONDS * 1000;
-const MAGIC_LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const MAGIC_LINK_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 function getSigningKey(): Buffer {
   const rawSecret =

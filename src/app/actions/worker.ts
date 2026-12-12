@@ -11,6 +11,7 @@ import {
 } from "@/lib/locality";
 import { resolveLocalityId } from "@/lib/resolveLocality";
 import { requireAdmin } from "@/lib/adminAuth";
+import { createWorkerMagicToken, setWorkerSession } from "@/lib/workerSession";
 
 // Admin: Get all workers for the master table
 export async function getAllWorkersForAdmin() {
@@ -313,8 +314,13 @@ export async function registerWorker(formData: FormData) {
       },
     });
 
+    setWorkerSession(worker.id);
+    const token = createWorkerMagicToken(worker.id);
+    const editLinkPath = `/api/worker/magic-login?token=${encodeURIComponent(token)}`;
+
     revalidatePath("/admin");
-    return { success: true, worker };
+    revalidatePath("/manage");
+    return { success: true, worker, editLinkPath };
   } catch (error: any) {
     // Prisma Unique Constraint Error (P2002) for Phone Number
     if (error.code === 'P2002' && error.meta?.target?.includes('phone')) {

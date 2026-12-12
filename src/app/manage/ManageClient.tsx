@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+  getOwnEditLinkPath,
   logoutWorker,
+  requestFreeMagicLink,
   requestWorkerOtp,
   toggleOwnVisibility,
   updateOwnWorkerProfile,
@@ -47,7 +49,13 @@ export default function ManageClient({
   const [otp, setOtp] = useState("");
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [copiedRequest, setCopiedRequest] = useState(false);
+  const [notRegisteredError, setNotRegisteredError] = useState(false);
+  const [linkRequestSent, setLinkRequestSent] = useState<{
+    workerName: string;
+    phone: string;
+  } | null>(null);
+  const [savingOwnLink, setSavingOwnLink] = useState(false);
+  const [ownLinkMessage, setOwnLinkMessage] = useState<string | null>(null);
 
   // Dashboard state
   const [worker, setWorker] = useState(initialWorker);
@@ -57,6 +65,45 @@ export default function ManageClient({
   useEffect(() => {
     setWorker(initialWorker);
   }, [initialWorker]);
+
+  const handleRequestMagicLink = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setNotRegisteredError(false);
+    startTransition(async () => {
+      const res = await requestFreeMagicLink(phone);
+      if (res.success) {
+        setLinkRequestSent({
+          workerName: res.workerName || "Worker",
+          phone: phone.replace(/\D/g, "").slice(-10),
+        });
+      } else {
+        setAuthError(res.error || "Could not submit edit link request.");
+        setNotRegisteredError(Boolean((res as { notRegistered?: boolean }).notRegistered));
+      }
+    });
+  };
+
+  const handleSaveOwnEditLink = async () => {
+    setSavingOwnLink(true);
+    setOwnLinkMessage(null);
+    try {
+      const res = await getOwnEditLinkPath();
+      if (res.success && res.path && typeof window !== "undefined") {
+        const fullUrl = `${window.location.origin}${res.path}`;
+        const waText = `My Work Adda Sircilla 1-Tap Edit Link (keep private):\n${fullUrl}`;
+        try {
+          await navigator.clipboard.writeText(fullUrl);
+        } catch {
+          // Ignore clipboard errors
+        }
+        window.open(`https://wa.me/?text=${encodeURIComponent(waText)}`, "_blank", "noopener,noreferrer");
+        setOwnLinkMessage("✓ Edit link copied! Save it in your WhatsApp.");
+      }
+    } finally {
+      setSavingOwnLink(false);
+    }
+  };
 
   const handleRequestOtp = (e: React.FormEvent) => {
     e.preventDefault();
@@ -159,8 +206,16 @@ export default function ManageClient({
           )}
 
           {authError && (
-            <div className="bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] rounded-xl p-3 text-xs font-semibold">
-              ⚠️ {authError}
+            <div className="bg-[#FFF1F3] text-[#FF385C] border border-[#FFCCD5] rounded-xl p-3 text-xs font-semibold space-y-2">
+              <p>⚠️ {authError}</p>
+              {notRegisteredError && (
+                <Link
+                  href="/register"
+                  className="inline-block bg-[#FF385C] text-white px-3.5 py-1.5 rounded-full text-[11px] font-bold"
+                >
+                  Register Profile Free →
+                </Link>
+              )}
             </div>
           )}
 
@@ -171,58 +226,77 @@ export default function ManageClient({
           )}
 
           {!smsOtpEnabled ? (
-            <div className="space-y-4">
-              <div className="bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl p-3.5 text-xs text-[#484848] leading-relaxed">
-                Open the <strong>1-tap edit link</strong> sent by Work Adda Admin on WhatsApp to update your photos, starting rate, or pause availability — 100% free, no password needed.
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[#222222] mb-1.5">
-                  Your Registered Mobile Number (మీ మొబైల్ నంబర్)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">
-                    +91
-                  </span>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="10-digit mobile number"
-                    className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
-                  />
+            linkRequestSent ? (
+              <div className="space-y-4 text-center">
+                <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-2xl p-4 space-y-1.5">
+                  <p className="text-sm font-bold text-[#008A05]">
+                    ✅ Request Sent for {linkRequestSent.workerName}!
+                  </p>
+                  <p className="text-xs text-[#484848] leading-relaxed">
+                    Your 1-tap private edit link request for <strong>+91 {linkRequestSent.phone}</strong> is live with Work Adda Admin. We will send your WhatsApp edit link to your number shortly (100% free).
+                  </p>
                 </div>
-              </div>
 
-              {cleanSupport ? (
-                <a
-                  href={`https://wa.me/91${cleanSupport}?text=${encodeURIComponent(requestText)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-full bg-[#25D366] hover:bg-[#20BA5A] text-white py-3.5 rounded-full font-bold text-sm text-center shadow transition active:scale-95"
-                >
-                  Request Edit Link on WhatsApp
-                </a>
-              ) : (
+                {cleanSupport && (
+                  <a
+                    href={`https://wa.me/91${cleanSupport}?text=${encodeURIComponent(requestText)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full bg-[#25D366] hover:bg-[#20BA5A] text-white py-3.5 rounded-full font-bold text-sm text-center shadow transition active:scale-95"
+                  >
+                    Ping Admin on WhatsApp Now
+                  </a>
+                )}
+
                 <button
                   type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(requestText);
-                      setCopiedRequest(true);
-                      setTimeout(() => setCopiedRequest(false), 2500);
-                    } catch {
-                      // Ignore clipboard errors
-                    }
+                  onClick={() => {
+                    setLinkRequestSent(null);
+                    setAuthError(null);
                   }}
-                  className="w-full bg-[#222222] hover:bg-black text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95"
+                  className="w-full text-xs font-semibold text-[#717171] hover:text-[#222222] py-1"
                 >
-                  {copiedRequest
-                    ? "✓ Copied! Send on WhatsApp to Admin"
-                    : "Copy Edit Link Request Message"}
+                  ← Check another mobile number
                 </button>
-              )}
-            </div>
+              </div>
+            ) : (
+              <form onSubmit={handleRequestMagicLink} className="space-y-4">
+                <div className="bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl p-3.5 text-xs text-[#484848] leading-relaxed">
+                  Enter your registered mobile number to request a free <strong>1-tap WhatsApp edit link</strong> (valid 30 days, no password needed).
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#222222] mb-1.5">
+                    Your Registered Mobile Number (మీ మొబైల్ నంబర్)
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-3.5 text-xs font-bold text-[#717171]">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      pattern="^[789]\d{9}$"
+                      title="Enter your 10-digit mobile number starting with 7, 8, or 9"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="10-digit mobile number"
+                      className="w-full border border-[#EBEBEB] rounded-xl pl-12 pr-4 py-3 text-sm text-[#222222] placeholder-[#B0B0B0] focus:outline-none focus:ring-2 focus:ring-[#FF385C]/20 focus:border-[#FF385C]"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3.5 rounded-full font-bold text-sm shadow transition active:scale-95 disabled:opacity-60"
+                >
+                  {isPending
+                    ? "Sending Request..."
+                    : "Request 1-Tap WhatsApp Edit Link"}
+                </button>
+              </form>
+            )
           ) : step === "PHONE" ? (
             <form onSubmit={handleRequestOtp} className="space-y-4">
               <div>
@@ -413,6 +487,22 @@ export default function ManageClient({
             slug={worker.slug}
           />
         )}
+
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={handleSaveOwnEditLink}
+            disabled={savingOwnLink}
+            className="w-full bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#008A05] border border-[#A7F3D0] py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+          >
+            <span>🔗 {savingOwnLink ? "Generating..." : "Save My 1-Tap Login Link to WhatsApp"}</span>
+          </button>
+          {ownLinkMessage && (
+            <p className="text-[11px] text-[#008A05] font-semibold text-center mt-1.5">
+              {ownLinkMessage}
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Edit Form */}

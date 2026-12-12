@@ -15,6 +15,8 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function RegisterForm({ categories, localities }: { categories: any[], localities: any[] }) {
   const [submitted, setSubmitted] = useState(false);
+  const [editLinkUrl, setEditLinkUrl] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -49,6 +51,9 @@ export default function RegisterForm({ categories, localities }: { categories: a
         if (res?.success === false) {
           setErrorMsg(res.error || "Failed to register");
         } else {
+          if (res?.editLinkPath && typeof window !== "undefined") {
+            setEditLinkUrl(`${window.location.origin}${res.editLinkPath}`);
+          }
           setSubmitted(true);
         }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -59,27 +64,71 @@ export default function RegisterForm({ categories, localities }: { categories: a
   };
 
   if (submitted) {
+    const saveWaText = editLinkUrl
+      ? `My Work Adda Sircilla 1-Tap Edit Link (keep private):\n${editLinkUrl}`
+      : "";
+
     return (
-      <main className="min-h-screen bg-[#F7F7F7] flex flex-col items-center justify-center p-4 text-center">
-        <div className="bg-white border border-[#EBEBEB] rounded-3xl p-8 max-w-sm shadow-[0_4px_20px_rgba(0,0,0,0.06)]">
-          <div className="w-16 h-16 bg-[#ECFDF5] text-[#008A05] rounded-full flex items-center justify-center text-3xl mb-4 mx-auto border border-[#A7F3D0]">
+      <main className="min-h-screen bg-[#F7F7F7] flex flex-col items-center justify-center p-4 pb-24 text-center">
+        <div className="bg-white border border-[#EBEBEB] rounded-3xl p-7 max-w-sm w-full shadow-[0_4px_20px_rgba(0,0,0,0.06)] space-y-4">
+          <div className="w-16 h-16 bg-[#ECFDF5] text-[#008A05] rounded-full flex items-center justify-center text-3xl mx-auto border border-[#A7F3D0]">
             ✓
           </div>
-          <h1 className="text-xl font-bold text-[#222222] mb-1">
-            Registration Submitted!
-          </h1>
-          <p className="text-sm text-[#717171] mb-2 font-medium">
-            (నమోదు విజయవంతంగా పూర్తయింది!)
+          <div>
+            <h1 className="text-xl font-bold text-[#222222] mb-1">
+              Registration Submitted!
+            </h1>
+            <p className="text-sm text-[#717171] font-medium">
+              (నమోదు విజయవంతంగా పూర్తయింది!)
+            </p>
+          </div>
+          <p className="text-xs text-[#484848] leading-relaxed">
+            Our local team will verify and activate your profile within 24 hours. You are already signed in to manage your profile anytime!
           </p>
-          <p className="text-xs text-[#484848] mb-6 leading-relaxed">
-            Thank you! Our local team will verify your details and activate your profile within 24 hours.
-          </p>
-          <Link 
-            href="/" 
-            className="inline-block w-full bg-[#222222] hover:bg-black text-white py-3 rounded-full font-semibold text-xs shadow transition-all active:scale-95"
-          >
-            Back to Home (హోమ్‌కి వెళ్ళండి)
-          </Link>
+
+          <div className="space-y-2.5 pt-1">
+            <Link
+              href="/manage"
+              className="block w-full bg-[#FF385C] hover:bg-[#E00B41] text-white py-3 rounded-full font-bold text-xs shadow transition-all active:scale-95"
+            >
+              Open My Worker Portal →
+            </Link>
+
+            {editLinkUrl && (
+              <>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(saveWaText)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full bg-[#25D366] hover:bg-[#20BA5A] text-white py-3 rounded-full font-bold text-xs shadow transition-all active:scale-95"
+                >
+                  Save Edit Link to My WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(editLinkUrl);
+                      setCopiedLink(true);
+                      setTimeout(() => setCopiedLink(false), 2500);
+                    } catch {
+                      // Ignore clipboard failures
+                    }
+                  }}
+                  className="w-full bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] py-2.5 rounded-full font-semibold text-xs transition-all"
+                >
+                  {copiedLink ? "✓ Edit Link Copied!" : "Copy Private Edit Link"}
+                </button>
+              </>
+            )}
+
+            <Link
+              href="/"
+              className="block w-full bg-[#222222] hover:bg-black text-white py-3 rounded-full font-semibold text-xs shadow transition-all active:scale-95"
+            >
+              Back to Home (హోమ్‌కి వెళ్ళండి)
+            </Link>
+          </div>
         </div>
       </main>
     );

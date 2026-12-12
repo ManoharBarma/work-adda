@@ -251,6 +251,125 @@ export async function toggleOwnVisibility() {
   return { success: true, status: nextStatus };
 }
 
+export async function requestFreeMagicLink(phoneInput: string) {
+  const phone = phoneInput.replace(/\D/g, "").slice(-10);
+  if (!PHONE_REGEX.test(phone)) {
+    return {
+      success: false,
+      error: "Enter a valid 10-digit mobile number starting with 7, 8, or 9.",
+    };
+  }
+
+  const worker = await prisma.worker.findUnique({
+    where: { phone },
+    select: { id: true, fullName: true },
+  });
+
+  if (!worker) {
+    return {
+      success: false,
+      notRegistered: true,
+      error: "No worker profile found for this mobile number. Please register free first.",
+    };
+  }
+
+  const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+  const existingRecent = await prisma.otpVerification.findFirst({
+    where: {
+      phone,
+      otp: "LINK_REQ",
+      createdAt: { gte: tenMinutesAgo },
+    },
+    select: { id: true },
+  });
+
+  if (!existingRecent) {
+    await prisma.otpVerification.create({
+      data: {
+        phone,
+        otp: "LINK_REQ",
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      },
+    });
+    revalidatePath("/admin");
+  }
+
+  return {
+    success: true,
+    workerName: worker.fullName,
+    alreadyQueued: Boolean(existingRecent),
+  };
+}
+
+export async function getPendingEditLinkRequestsForAdmin() {
+  requireAdmin();
+
+  const requests = await prisma.otpVerification.findMany({
+    where: {
+      otp: "LINK_REQ",
+      expiresAt: { gt: new Date() },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
+
+  if (requests.length === 0) return [];
+
+  const uniquePhones = Array.from(new Set(requests.map((r) => r.phone)));
+  const workers = await prisma.worker.findMany({
+    where: { phone: { in: uniquePhones } },
+    select: {
+      id: true,
+      fullName: true,
+      phone: true,
+      whatsappPhone: true,
+      status: true,
+    },
+  });
+
+  const workerByPhone = new Map(workers.map((w) => [w.phone, w]));
+  const seenPhones = new Set<string>();
+
+  return requests
+    .filter((req) => {
+      if (seenPhones.has(req.phone)) return false;
+      seenPhones.add(req.phone);
+      return workerByPhone.has(req.phone);
+    })
+    .map((req) => {
+      const w = workerByPhone.get(req.phone)!;
+      return {
+        requestId: req.id,
+        phone: req.phone,
+        createdAt: req.createdAt,
+        workerId: w.id,
+        workerName: w.fullName,
+        whatsappPhone: w.whatsappPhone || w.phone,
+        status: w.status,
+      };
+    });
+}
+
+export async function dismissEditLinkRequest(phoneInput: string) {
+  requireAdmin();
+  const phone = phoneInput.replace(/\D/g, "").slice(-10);
+  await prisma.otpVerification.deleteMany({
+    where: { phone, otp: "LINK_REQ" },
+  });
+  revalidatePath("/admin");
+  return { success: true };
+}
+
+export async function getOwnEditLinkPath() {
+  const workerId = getWorkerSessionId();
+  if (!workerId) return { success: false, error: "Not logged in." };
+  const token = createWorkerMagicToken(workerId);
+  return {
+    success: true,
+    path: `/api/worker/magic-login?token=${encodeURIComponent(token)}`,
+  };
+}
+
 export async function generateWorkerEditLink(workerId: string) {
   requireAdmin();
 

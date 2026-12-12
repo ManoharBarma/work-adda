@@ -2,11 +2,33 @@
 
 import { useTransition, useState, useMemo } from "react";
 import { approveWorker, rejectWorker, deleteWorker } from "@/app/actions/worker";
-import { generateWorkerEditLink } from "@/app/actions/workerPortal";
+import {
+  dismissEditLinkRequest,
+  generateWorkerEditLink,
+} from "@/app/actions/workerPortal";
 import Link from "next/link";
 
-export default function AdminClient({ initialWorkers, metrics }: { initialWorkers: any[], metrics: any }) {
+interface EditLinkRequestItem {
+  requestId: string;
+  phone: string;
+  createdAt: string;
+  workerId: string;
+  workerName: string;
+  whatsappPhone: string;
+  status: string;
+}
+
+export default function AdminClient({
+  initialWorkers,
+  metrics,
+  initialEditRequests = [],
+}: {
+  initialWorkers: any[];
+  metrics: any;
+  initialEditRequests?: EditLinkRequestItem[];
+}) {
   const [workers, setWorkers] = useState(initialWorkers);
+  const [editRequests, setEditRequests] = useState<EditLinkRequestItem[]>(initialEditRequests);
   const [activeCount, setActiveCount] = useState(metrics.active);
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -87,6 +109,34 @@ export default function AdminClient({ initialWorkers, metrics }: { initialWorker
     });
   };
 
+  const handleFulfillEditRequest = (req: EditLinkRequestItem) => {
+    startTransition(async () => {
+      const res = await generateWorkerEditLink(req.workerId);
+      if (res.success && res.path) {
+        const fullUrl = `${window.location.origin}${res.path}`;
+        const waPhone = (res.phone || req.whatsappPhone).replace(/\D/g, "").slice(-10);
+        const msg = `Hi ${req.workerName}, tap this link to update your Work Adda Sircilla profile, photos, or availability (valid 30 days): ${fullUrl}`;
+        window.open(
+          `https://wa.me/91${waPhone}?text=${encodeURIComponent(msg)}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+        await dismissEditLinkRequest(req.phone);
+        setEditRequests((prev) => prev.filter((r) => r.phone !== req.phone));
+        showMessage(`✅ Sent edit link to ${req.workerName}!`);
+      } else {
+        showMessage(`⚠️ ${res.error || "Could not generate edit link."}`);
+      }
+    });
+  };
+
+  const handleDismissEditRequest = (phone: string) => {
+    startTransition(async () => {
+      await dismissEditLinkRequest(phone);
+      setEditRequests((prev) => prev.filter((r) => r.phone !== phone));
+    });
+  };
+
   // Derived State
   const filteredWorkers = useMemo(() => {
     return workers.filter(w => {
@@ -121,6 +171,62 @@ export default function AdminClient({ initialWorkers, metrics }: { initialWorker
           <span>➕</span> Add New Worker
         </Link>
       </div>
+
+      {/* Pending Worker Edit Link Requests */}
+      {editRequests.length > 0 && (
+        <div className="bg-white border border-[#FFCCD5] rounded-2xl p-5 shadow-[0_2px_10px_rgba(255,56,92,0.08)] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-[#222222] flex items-center gap-2">
+                <span>📩</span>
+                <span>Worker Edit Link Requests ({editRequests.length})</span>
+              </h3>
+              <p className="text-xs text-[#717171]">
+                Workers waiting for their 1-tap WhatsApp self-edit link
+              </p>
+            </div>
+          </div>
+          <div className="divide-y divide-[#F0F0F0]">
+            {editRequests.map((req) => (
+              <div
+                key={req.requestId}
+                className="py-3 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
+                <div>
+                  <span className="text-sm font-bold text-[#222222]">{req.workerName}</span>
+                  <span className="text-xs text-[#717171] ml-2 font-mono">+91 {req.phone}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => handleFulfillEditRequest(req)}
+                    className="bg-[#25D366] hover:bg-[#20BA5A] text-white px-3.5 py-1.5 rounded-full text-xs font-bold transition disabled:opacity-50"
+                  >
+                    Send on WhatsApp
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => handleGenerateEditLink(req.workerId)}
+                    className="bg-[#F7F7F7] hover:bg-[#EBEBEB] text-[#222222] border border-[#EBEBEB] px-3 py-1.5 rounded-full text-xs font-semibold transition disabled:opacity-50"
+                  >
+                    Copy / Open
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => handleDismissEditRequest(req.phone)}
+                    className="text-xs font-semibold text-[#717171] hover:text-[#222222] px-2 py-1"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -360,7 +466,7 @@ export default function AdminClient({ initialWorkers, metrics }: { initialWorker
                           onClick={() => handleGenerateEditLink(worker.id)}
                           disabled={isPending}
                           className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-full text-xs font-semibold transition disabled:opacity-50"
-                          title="Generate 7-day self-edit link"
+                          title="Generate 30-day self-edit link"
                         >
                           Edit Link
                         </button>
@@ -409,7 +515,7 @@ export default function AdminClient({ initialWorkers, metrics }: { initialWorker
                   1-Tap Worker Edit Link
                 </h3>
                 <p className="text-xs text-[#717171] mt-0.5">
-                  For <span className="font-semibold text-[#222222]">{editLinkModal.workerName}</span> • Valid for 7 days
+                  For <span className="font-semibold text-[#222222]">{editLinkModal.workerName}</span> • Valid for 30 days
                 </p>
               </div>
               <button
@@ -430,7 +536,7 @@ export default function AdminClient({ initialWorkers, metrics }: { initialWorker
               className="w-full bg-[#F7F7F7] border border-[#EBEBEB] rounded-xl px-3.5 py-2.5 text-xs font-mono text-[#484848] focus:outline-none"
             />
 
-            <div className="flex gap-2.5">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={async () => {
@@ -441,19 +547,27 @@ export default function AdminClient({ initialWorkers, metrics }: { initialWorker
                     showMessage("⚠️ Select and copy the link manually.");
                   }
                 }}
-                className="flex-1 bg-[#222222] hover:bg-black text-white py-2.5 rounded-full text-xs font-semibold transition"
+                className="flex-1 bg-[#222222] hover:bg-black text-white py-2.5 px-3 rounded-full text-xs font-semibold transition"
               >
                 Copy Link
               </button>
               <a
                 href={`https://wa.me/91${editLinkModal.phone.replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(
-                  `Hi ${editLinkModal.workerName}, tap this link to update your Work Adda Sircilla profile, photos, or availability (valid 7 days): ${editLinkModal.url}`
+                  `Hi ${editLinkModal.workerName}, tap this link to update your Work Adda Sircilla profile, photos, or availability (valid 30 days): ${editLinkModal.url}`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 bg-[#25D366] hover:bg-[#20BA5A] text-white py-2.5 rounded-full text-xs font-semibold text-center transition"
+                className="flex-1 bg-[#25D366] hover:bg-[#20BA5A] text-white py-2.5 px-3 rounded-full text-xs font-semibold text-center transition"
               >
-                Send on WhatsApp
+                Send WhatsApp
+              </a>
+              <a
+                href={editLinkModal.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full bg-[#FFF1F3] hover:bg-[#FFE4E8] text-[#FF385C] border border-[#FFCCD5] py-2.5 rounded-full text-xs font-bold text-center transition"
+              >
+                Open Worker Portal ↗
               </a>
             </div>
           </div>
