@@ -13,8 +13,12 @@ import {
   ALL_SIRCILLA_SENTINEL,
   isAllSircillaLocality,
 } from "@/lib/locality";
-
-const PHONE_REGEX = /^[789]\d{9}$/;
+import {
+  INDIAN_MOBILE_ERROR,
+  INDIAN_MOBILE_INPUT_TITLE,
+  INDIAN_MOBILE_PATTERN,
+  isValidIndianMobile,
+} from "@/lib/whatsapp";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function RegisterForm({ categories, localities }: { categories: any[]; localities: any[] }) {
@@ -72,8 +76,8 @@ export default function RegisterForm({ categories, localities }: { categories: a
         setErrorMsg("Please enter your full name.");
         return;
       }
-      if (!PHONE_REGEX.test(phone.trim())) {
-        setErrorMsg("Enter a valid 10-digit mobile number starting with 7, 8, or 9.");
+      if (!isValidIndianMobile(phone)) {
+        setErrorMsg(INDIAN_MOBILE_ERROR);
         return;
       }
       if (selectedSlugs.length === 0) {
@@ -311,7 +315,8 @@ export default function RegisterForm({ categories, localities }: { categories: a
                     type="tel"
                     inputMode="numeric"
                     maxLength={10}
-                    pattern="^[789]\d{9}$"
+                    pattern={INDIAN_MOBILE_PATTERN}
+                    title={INDIAN_MOBILE_INPUT_TITLE}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     placeholder="10-digit mobile"

@@ -21,16 +21,16 @@ import {
   PIN_STORAGE_PREFIX,
   verifyWorkerPin,
 } from "@/lib/workerPin";
+import { INDIAN_MOBILE_ERROR, isValidIndianMobile } from "@/lib/whatsapp";
 
-const PHONE_REGEX = /^[789]\d{9}$/;
 const PIN_LOCK_EXPIRY = new Date("2099-12-31T23:59:59.000Z");
 
 export async function requestWorkerOtp(phoneInput: string) {
   const phone = phoneInput.replace(/\D/g, "").slice(-10);
-  if (!PHONE_REGEX.test(phone)) {
+  if (!isValidIndianMobile(phone)) {
     return {
       success: false,
-      error: "Enter a valid 10-digit mobile number starting with 7, 8, or 9.",
+      error: INDIAN_MOBILE_ERROR,
     };
   }
 
@@ -124,7 +124,7 @@ export async function verifyWorkerOtp(phoneInput: string, otpInput: string) {
   const phone = phoneInput.replace(/\D/g, "").slice(-10);
   const otp = otpInput.trim();
 
-  if (!PHONE_REGEX.test(phone) || !/^\d{6}$/.test(otp)) {
+  if (!isValidIndianMobile(phone) || !/^\d{6}$/.test(otp)) {
     return { success: false, error: "Please enter a valid 10-digit number and 6-digit OTP." };
   }
 
@@ -168,10 +168,10 @@ export async function verifyWorkerOtp(phoneInput: string, otpInput: string) {
 
 export async function checkWorkerPortalAccount(phoneInput: string) {
   const phone = phoneInput.replace(/\D/g, "").slice(-10);
-  if (!PHONE_REGEX.test(phone)) {
+  if (!isValidIndianMobile(phone)) {
     return {
       success: false,
-      error: "Enter a valid 10-digit mobile number starting with 7, 8, or 9.",
+      error: INDIAN_MOBILE_ERROR,
     };
   }
 
@@ -204,7 +204,7 @@ export async function loginWithWorkerPin(phoneInput: string, pinInput: string) {
   const phone = phoneInput.replace(/\D/g, "").slice(-10);
   const pin = pinInput.trim();
 
-  if (!PHONE_REGEX.test(phone) || !isValidWorkerPin(pin)) {
+  if (!isValidIndianMobile(phone) || !isValidWorkerPin(pin)) {
     return {
       success: false,
       error: "Enter a valid 10-digit mobile number and 4-digit PIN.",
@@ -378,10 +378,10 @@ export async function updateOwnWorkerProfile(formData: FormData) {
     return { success: false, error: "Full name is required." };
   }
 
-  if (rawWhatsapp && !PHONE_REGEX.test(rawWhatsapp)) {
+  if (rawWhatsapp && !isValidIndianMobile(rawWhatsapp)) {
     return {
       success: false,
-      error: "WhatsApp number must be 10 digits starting with 7, 8, or 9.",
+      error: INDIAN_MOBILE_ERROR,
     };
   }
 
@@ -484,10 +484,10 @@ export async function toggleOwnVisibility() {
 
 export async function requestFreeMagicLink(phoneInput: string) {
   const phone = phoneInput.replace(/\D/g, "").slice(-10);
-  if (!PHONE_REGEX.test(phone)) {
+  if (!isValidIndianMobile(phone)) {
     return {
       success: false,
-      error: "Enter a valid 10-digit mobile number starting with 7, 8, or 9.",
+      error: INDIAN_MOBILE_ERROR,
     };
   }
 

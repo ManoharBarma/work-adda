@@ -12,6 +12,7 @@ import {
   ALL_SIRCILLA_SENTINEL,
   isAllSircillaLocality,
 } from "@/lib/locality";
+import { INDIAN_MOBILE_INPUT_TITLE, INDIAN_MOBILE_PATTERN } from "@/lib/whatsapp";
 
 export default function EditWorkerForm({ worker, categories, localities }: { worker: any, categories: any[], localities: any[] }) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -69,8 +70,8 @@ export default function EditWorkerForm({ worker, categories, localities }: { wor
             name="phone" 
             required 
             type="tel" 
-            pattern="^[789]\d{9}$"
-            title="Phone number must be 10 digits and start with 7, 8, or 9"
+            pattern={INDIAN_MOBILE_PATTERN}
+            title={INDIAN_MOBILE_INPUT_TITLE}
             defaultValue={worker.phone}
             className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] font-mono focus:outline-none focus:bg-white focus:border-[#0F172A] transition" 
           />
@@ -83,8 +84,8 @@ export default function EditWorkerForm({ worker, categories, localities }: { wor
           <input 
             name="whatsappPhone" 
             type="tel" 
-            pattern="^[789]\d{9}$"
-            title="Phone number must be 10 digits and start with 7, 8, or 9"
+            pattern={INDIAN_MOBILE_PATTERN}
+            title={INDIAN_MOBILE_INPUT_TITLE}
             defaultValue={worker.whatsappPhone || ""}
             className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] font-mono focus:outline-none focus:bg-white focus:border-[#0F172A] transition" 
           />

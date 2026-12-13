@@ -13,6 +13,11 @@ import { resolveLocalityId } from "@/lib/resolveLocality";
 import { requireAdmin } from "@/lib/adminAuth";
 import { createWorkerMagicToken, setWorkerSession } from "@/lib/workerSession";
 import { hashWorkerPin, isValidWorkerPin } from "@/lib/workerPin";
+import {
+  cleanIndianPhone,
+  INDIAN_MOBILE_ERROR,
+  isValidIndianMobile,
+} from "@/lib/whatsapp";
 
 // Admin: Get all workers for the master table
 export async function getAllWorkersForAdmin() {
@@ -86,19 +91,20 @@ export async function toggleCommunityVerified(id: string, nextValue: boolean) {
 export async function updateWorkerAdmin(id: string, formData: FormData) {
   requireAdmin();
   const fullName = formData.get("fullName") as string;
-  const phone = formData.get("phone") as string;
+  const phone = cleanIndianPhone((formData.get("phone") as string) || "");
   const experienceYears = parseInt(formData.get("experience") as string) || 0;
   const rawLocalityId = formData.get("locality") as string;
   const categorySlugs = formData.getAll("category") as string[];
-  const whatsappPhone = (formData.get("whatsappPhone") as string) || phone;
+  const rawWhatsapp = ((formData.get("whatsappPhone") as string) || "").trim();
+  const whatsappPhone = rawWhatsapp ? cleanIndianPhone(rawWhatsapp) : phone;
   const rawBio = (formData.get("bio") as string) || null;
   const visitingCharge = (formData.get("visitingCharge") as string) || null;
   const bio = composeWorkerBio(rawBio, visitingCharge);
   const profilePhotoUrl = sanitizeImageUrl(formData.get("profilePhotoUrl") as string | null);
   const workPhotos = sanitizeWorkPhotos(formData.getAll("workPhotos"));
 
-  if (!/^[789]\d{9}$/.test(phone)) {
-    return { success: false, error: "Invalid phone number. It must be 10 digits and start with 7, 8, or 9." };
+  if (!isValidIndianMobile(phone) || (rawWhatsapp && !isValidIndianMobile(whatsappPhone))) {
+    return { success: false, error: INDIAN_MOBILE_ERROR };
   }
 
   const selectedCategories = await prisma.category.findMany({
@@ -217,21 +223,22 @@ export async function adminRegisterWorker(formData: FormData) {
   requireAdmin();
   const fullName = formData.get("fullName") as string;
   const fullNameTelugu = (formData.get("fullNameTelugu") as string)?.trim() || null;
-  const phone = formData.get("phone") as string;
+  const phone = cleanIndianPhone((formData.get("phone") as string) || "");
   const categorySlugs = formData.getAll("category") as string[]; 
   let localityId = formData.get("locality") as string;
   const customLocality = formData.get("customLocality") as string;
   const customLocalityTelugu = formData.get("customLocalityTelugu") as string;
   const experienceYears = parseInt(formData.get("experience") as string) || 0;
-  const whatsappPhone = (formData.get("whatsappPhone") as string) || phone;
+  const rawWhatsapp = ((formData.get("whatsappPhone") as string) || "").trim();
+  const whatsappPhone = rawWhatsapp ? cleanIndianPhone(rawWhatsapp) : phone;
   const rawBio = (formData.get("bio") as string) || null;
   const visitingCharge = (formData.get("visitingCharge") as string) || null;
   const bio = composeWorkerBio(rawBio, visitingCharge);
   const profilePhotoUrl = sanitizeImageUrl(formData.get("profilePhotoUrl") as string | null);
   const workPhotos = sanitizeWorkPhotos(formData.getAll("workPhotos"));
 
-  if (!/^[789]\d{9}$/.test(phone)) {
-    return { success: false, error: "Invalid phone number. It must be 10 digits and start with 7, 8, or 9." };
+  if (!isValidIndianMobile(phone) || (rawWhatsapp && !isValidIndianMobile(whatsappPhone))) {
+    return { success: false, error: INDIAN_MOBILE_ERROR };
   }
   
   if (!categorySlugs || categorySlugs.length === 0) {
@@ -280,13 +287,14 @@ export async function adminRegisterWorker(formData: FormData) {
 export async function registerWorker(formData: FormData) {
   const fullName = (formData.get("fullName") as string)?.trim();
   const fullNameTelugu = (formData.get("fullNameTelugu") as string)?.trim() || null;
-  const phone = formData.get("phone") as string;
+  const phone = cleanIndianPhone((formData.get("phone") as string) || "");
   const categorySlugs = formData.getAll("category") as string[]; // Can be multiple now
   let localityId = formData.get("locality") as string;
   const customLocality = formData.get("customLocality") as string;
   const customLocalityTelugu = formData.get("customLocalityTelugu") as string;
   const experienceYears = parseInt(formData.get("experience") as string) || 0;
-  const whatsappPhone = (formData.get("whatsappPhone") as string) || phone;
+  const rawWhatsapp = ((formData.get("whatsappPhone") as string) || "").trim();
+  const whatsappPhone = rawWhatsapp ? cleanIndianPhone(rawWhatsapp) : phone;
   const rawBio = (formData.get("bio") as string) || null;
   const visitingCharge = (formData.get("visitingCharge") as string) || null;
   const rawAvailability = (formData.get("availability") as string) || "available";
@@ -306,8 +314,8 @@ export async function registerWorker(formData: FormData) {
     return { success: false, error: "Full name is required." };
   }
 
-  if (!/^[789]\d{9}$/.test(phone)) {
-    return { success: false, error: "Invalid phone number. It must be 10 digits and start with 7, 8, or 9." };
+  if (!isValidIndianMobile(phone) || (rawWhatsapp && !isValidIndianMobile(whatsappPhone))) {
+    return { success: false, error: INDIAN_MOBILE_ERROR };
   }
 
   if (rawEditPin && !isValidWorkerPin(rawEditPin)) {

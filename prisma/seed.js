@@ -63,9 +63,9 @@ async function main() {
     categories.push(createdCat);
   }
 
-  // 3. Create Dummy Workers for each Category
+  // 3. Create Dummy Workers for each Category (5-prefixed dummy numbers)
   const dummyNames = ["Ramesh", "Srinivas", "Venkatesh", "Raju", "Karthik", "Mahesh"];
-  let phoneCounter = 9000000000;
+  let phoneCounter = 5000000000;
   
   for (const category of categories) {
     // Create 3-5 workers per category

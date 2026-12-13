@@ -11,6 +11,7 @@ import {
   ALL_SIRCILLA_SENTINEL,
   isAllSircillaLocality,
 } from "@/lib/locality";
+import { INDIAN_MOBILE_INPUT_TITLE, INDIAN_MOBILE_PATTERN } from "@/lib/whatsapp";
 
 export default function AdminAddWorkerForm({ categories, localities }: { categories: any[], localities: any[] }) {
   const router = useRouter();
@@ -120,8 +121,9 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
             name="phone" 
             type="tel" 
             required 
-            pattern="[789][0-9]{9}" 
-            placeholder="9876543210"
+            pattern={INDIAN_MOBILE_PATTERN}
+            title={INDIAN_MOBILE_INPUT_TITLE}
+            placeholder="5000000001"
             className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition font-mono" 
           />
         </div>
@@ -132,7 +134,8 @@ export default function AdminAddWorkerForm({ categories, localities }: { categor
           <input 
             name="whatsappPhone" 
             type="tel" 
-            pattern="[789][0-9]{9}" 
+            pattern={INDIAN_MOBILE_PATTERN}
+            title={INDIAN_MOBILE_INPUT_TITLE}
             placeholder="Same as phone if empty"
             className="w-full bg-[#FBF9F5] border border-[#E8E3DA] px-3.5 py-2.5 rounded-xl text-sm text-[#0F172A] placeholder:text-[#B0B0B0] focus:outline-none focus:bg-white focus:border-[#0F172A] transition font-mono" 
           />

@@ -1,5 +1,17 @@
+// Allow 5-prefixed dummy test numbers alongside standard 7/8/9 Indian mobile prefixes.
+export const INDIAN_MOBILE_REGEX = /^[5789]\d{9}$/;
+export const INDIAN_MOBILE_PATTERN = "^[5789]\\d{9}$";
+export const INDIAN_MOBILE_INPUT_TITLE =
+  "Phone number must be 10 digits starting with 5, 7, 8, or 9";
+export const INDIAN_MOBILE_ERROR =
+  "Enter a valid 10-digit mobile number starting with 5, 7, 8, or 9.";
+
 export function cleanIndianPhone(phone: string): string {
   return phone.replace(/\D/g, "").slice(-10);
+}
+
+export function isValidIndianMobile(phone: string): boolean {
+  return INDIAN_MOBILE_REGEX.test(phone.trim());
 }
 
 export function formatIndianPhone(phone: string): string {

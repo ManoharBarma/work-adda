@@ -28,6 +28,7 @@ import VisitingChargeField from "@/components/VisitingChargeField";
 import VisitingCardDownload from "@/components/VisitingCardDownload";
 import StatusLegendTrigger from "@/components/StatusLegendTrigger";
 import { IconClock, IconShieldCheck } from "@/components/Icons";
+import { INDIAN_MOBILE_INPUT_TITLE, INDIAN_MOBILE_PATTERN } from "@/lib/whatsapp";
 
 interface ManageClientProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -335,7 +336,8 @@ export default function ManageClient({
                     inputMode="numeric"
                     required
                     maxLength={10}
-                    pattern="^[789]\d{9}$"
+                    pattern={INDIAN_MOBILE_PATTERN}
+                    title={INDIAN_MOBILE_INPUT_TITLE}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
                     placeholder="10-digit mobile number"
@@ -833,7 +835,8 @@ export default function ManageClient({
           <input
             name="whatsappPhone"
             type="tel"
-            pattern="^[789]\d{9}$"
+            pattern={INDIAN_MOBILE_PATTERN}
+            title={INDIAN_MOBILE_INPUT_TITLE}
             defaultValue={worker.whatsappPhone || worker.phone}
             className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
           />
