@@ -37,7 +37,9 @@ export interface WorkerCardData {
   experienceYears: number;
   callClicks?: number;
   whatsappClicks?: number;
+  localityId?: string;
   locality?: {
+    id?: string;
     nameEnglish: string;
     nameTelugu: string;
   } | null;
@@ -70,7 +72,7 @@ export default function WorkerCard({
   onQuickPreview,
 }: WorkerCardProps) {
   const [lang] = useLanguageMode();
-  const { visitingCharge, availability, timings } = parseWorkerBio(worker.bio);
+  const { visitingCharge, availability, timings, vouchNote } = parseWorkerBio(worker.bio);
 
   const nameText = pickBilingualText(lang, worker.fullName, worker.fullNameTelugu);
   const localityText = worker.locality
@@ -113,6 +115,7 @@ export default function WorkerCard({
       category: primaryCategory?.nameEnglish,
       categorySlug: primaryCategory?.slug,
       locality: worker.locality?.nameEnglish,
+      localityId: worker.localityId || worker.locality?.id,
       channel,
     });
   };
@@ -250,6 +253,14 @@ export default function WorkerCard({
                     </span>
                   </>
                 )}
+              </p>
+            )}
+            {vouchNote && (
+              <p className="text-[11px] font-semibold text-[#0F172A] truncate leading-snug">
+                <span className={worker.communityVerified ? "text-[#059669]" : "text-[#64748B]"}>
+                  {worker.communityVerified ? "Vouched: " : "Local Ref: "}
+                </span>
+                <span>{vouchNote}</span>
               </p>
             )}
           </div>

@@ -541,7 +541,7 @@ export default function ManageClient({
     );
   }
 
-  const { visitingCharge, availability, timings, cleanBio } = parseWorkerBio(worker.bio);
+  const { visitingCharge, availability, timings, partner, vouchNote, cleanBio } = parseWorkerBio(worker.bio);
   const currentLanguages: string[] =
     Array.isArray(worker.languages) && worker.languages.length > 0
       ? worker.languages
@@ -932,6 +932,50 @@ export default function ManageClient({
               </label>
             ))}
           </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Helper / Partner Name (Optional)
+            </label>
+            <input
+              name="partnerName"
+              type="text"
+              maxLength={60}
+              defaultValue={partner?.name || ""}
+              placeholder="ex: Raju (Helper)"
+              className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+              Partner Mobile (Optional)
+            </label>
+            <input
+              name="partnerPhone"
+              type="tel"
+              inputMode="numeric"
+              defaultValue={partner?.phone || ""}
+              placeholder="10-digit number"
+              className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-[#0F172A] mb-1.5">
+            Local Shop / Landmark Reference (Optional)
+          </label>
+          <input
+            name="vouchNote"
+            type="text"
+            maxLength={80}
+            defaultValue={vouchNote || ""}
+            placeholder="ex: Laxmi Hardware, Gandhi Chowk"
+            className="w-full border border-[#E8E3DA] rounded-xl px-4 py-3 text-sm text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 focus:border-[#EA580C]"
+          />
         </div>
 
         <div>

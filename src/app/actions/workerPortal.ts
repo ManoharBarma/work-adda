@@ -365,12 +365,30 @@ export async function updateOwnWorkerProfile(formData: FormData) {
   const rawAvailability = (formData.get("availability") as string) || "available";
   const availability = rawAvailability === "busy" ? "busy" : "available";
   const timings = (formData.get("timings") as string) || null;
+  const partnerName = (formData.get("partnerName") as string)?.trim() || "";
+  const partnerPhoneRaw = (formData.get("partnerPhone") as string)?.trim() || "";
+  const partnerPhoneClean = partnerPhoneRaw.replace(/\D/g, "").slice(-10);
+  const vouchNote = (formData.get("vouchNote") as string)?.trim() || "";
   const rawLanguages = formData
     .getAll("languages")
     .map((l) => String(l).trim())
     .filter((l) => ["Telugu", "Hindi", "English"].includes(l));
   const languages = rawLanguages.length > 0 ? Array.from(new Set(rawLanguages)) : ["Telugu"];
-  const bio = composeWorkerBio(rawBio, visitingCharge, { availability, timings });
+
+  if ((partnerName && !partnerPhoneClean) || (partnerPhoneRaw && !isValidIndianMobile(partnerPhoneClean))) {
+    return {
+      success: false,
+      error: "Helper / Partner needs a valid 10-digit mobile number (or leave both blank).",
+    };
+  }
+
+  const bio = composeWorkerBio(rawBio, visitingCharge, {
+    availability,
+    timings,
+    partnerName,
+    partnerPhone: partnerPhoneClean,
+    vouchNote,
+  });
   const profilePhotoUrl = sanitizeImageUrl(formData.get("profilePhotoUrl") as string | null);
   const workPhotos = sanitizeWorkPhotos(formData.getAll("workPhotos"));
 
@@ -438,6 +456,9 @@ export async function toggleOwnAvailability() {
   const nextBio = composeWorkerBio(parsed.cleanBio, parsed.visitingCharge, {
     availability: nextAvailability,
     timings: parsed.timings,
+    partnerName: parsed.partner?.name ?? "",
+    partnerPhone: parsed.partner?.phone ?? "",
+    vouchNote: parsed.vouchNote ?? "",
   });
 
   await prisma.worker.update({

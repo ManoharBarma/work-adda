@@ -17,7 +17,8 @@ import FilterSortChips from "@/components/FilterSortChips";
 import LanguageToggle from "@/components/LanguageToggle";
 import WorkerCard, { WorkerCardData } from "@/components/WorkerCard";
 import WorkerPreviewSheet from "@/components/WorkerPreviewSheet";
-import { IconArrowLeft, IconGlobe, IconPin } from "@/components/Icons";
+import TradeRatesSheet from "@/components/TradeRatesSheet";
+import { IconArrowLeft, IconGlobe, IconInfo, IconPin } from "@/components/Icons";
 
 interface CategoryExplorerProps {
   category: {
@@ -57,6 +58,7 @@ export default function CategoryExplorer({
   const [verifiedOnly, setVerifiedOnly] = useState(initialVerified);
   const [photosOnly, setPhotosOnly] = useState(initialPhotos);
   const [previewWorker, setPreviewWorker] = useState<WorkerCardData | null>(null);
+  const [ratesOpen, setRatesOpen] = useState(false);
   const didMountRef = useRef(false);
 
   useEffect(() => {
@@ -171,6 +173,14 @@ export default function CategoryExplorer({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setRatesOpen(true)}
+              className="h-8 px-2.5 inline-flex items-center gap-1 rounded-xl bg-white border border-[#E8E3DA] hover:border-[#0F172A] text-[11px] font-bold text-[#0F172A] tap-spring"
+            >
+              <IconInfo className="w-3.5 h-3.5 text-[#EA580C]" />
+              <span>{lang === "te" ? "ధరలు" : "Rates"}</span>
+            </button>
             <LanguageToggle variant="light" />
             <span className="text-xs font-extrabold text-[#EA580C] bg-[#FFF7ED] px-3 py-1 rounded-full border border-[#FED7AA]">
               {exactResults.length}
@@ -346,6 +356,14 @@ export default function CategoryExplorer({
       </div>
 
       <WorkerPreviewSheet worker={previewWorker} onClose={() => setPreviewWorker(null)} />
+      <TradeRatesSheet
+        open={ratesOpen}
+        onClose={() => setRatesOpen(false)}
+        categorySlug={category.slug}
+        categoryName={category.nameEnglish}
+        categoryTelugu={category.nameTelugu}
+        categoryIcon={category.icon}
+      />
     </main>
   );
 }

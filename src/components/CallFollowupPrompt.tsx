@@ -9,14 +9,25 @@ import {
   ContactAttemptPayload,
   getFollowupEventName,
   readPendingFollowup,
+  recordContactAttempt,
 } from "@/lib/callFollowup";
+import { sendTrackBeacon } from "@/lib/analyticsClient";
+import { cleanIndianPhone } from "@/lib/whatsapp";
 import { IconCheck, IconClose, IconPhone } from "@/components/Icons";
+
+interface NextWorkerSuggestion {
+  id: string;
+  fullName: string;
+  phone: string;
+  locality?: { id: string; nameEnglish: string } | null;
+}
 
 export default function CallFollowupPrompt() {
   const pathname = usePathname();
   const [lang] = useLanguageMode();
   const [promptItem, setPromptItem] = useState<ContactAttemptPayload | null>(null);
   const [sortedAck, setSortedAck] = useState(false);
+  const [nextWorker, setNextWorker] = useState<NextWorkerSuggestion | null>(null);
 
   useEffect(() => {
     let armed = false;
@@ -46,6 +57,44 @@ export default function CallFollowupPrompt() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!promptItem?.categorySlug || sortedAck) {
+      setNextWorker(null);
+      return;
+    }
+    let active = true;
+    const params = new URLSearchParams({
+      mode: "quick_match",
+      categorySlug: promptItem.categorySlug,
+      excludeId: promptItem.workerId,
+    });
+    if (promptItem.localityId) {
+      params.set("localityId", promptItem.localityId);
+    }
+    fetch(`/api/workers/search?${params.toString()}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        const first = Array.isArray(data?.workers) ? data.workers[0] : null;
+        if (first?.id && first?.phone && first.id !== promptItem.workerId) {
+          setNextWorker({
+            id: first.id,
+            fullName: first.fullName,
+            phone: first.phone,
+            locality: first.locality || null,
+          });
+        } else {
+          setNextWorker(null);
+        }
+      })
+      .catch(() => {
+        if (active) setNextWorker(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [promptItem, sortedAck]);
+
   if (!promptItem || pathname.startsWith("/admin") || pathname.startsWith("/manage")) {
     return null;
   }
@@ -54,15 +103,33 @@ export default function CallFollowupPrompt() {
     clearPendingFollowup();
     setPromptItem(null);
     setSortedAck(false);
+    setNextWorker(null);
   };
 
   const handlePositive = () => {
     setSortedAck(true);
     clearPendingFollowup();
+    setNextWorker(null);
     setTimeout(() => {
       setPromptItem(null);
       setSortedAck(false);
     }, 1200);
+  };
+
+  const handleCallNext = () => {
+    if (!nextWorker) return;
+    sendTrackBeacon(nextWorker.id, "CALL");
+    recordContactAttempt({
+      workerId: nextWorker.id,
+      workerName: nextWorker.fullName,
+      category: promptItem.category,
+      categorySlug: promptItem.categorySlug,
+      locality: nextWorker.locality?.nameEnglish || promptItem.locality,
+      localityId: nextWorker.locality?.id || promptItem.localityId,
+      channel: "CALL",
+    });
+    setPromptItem(null);
+    setNextWorker(null);
   };
 
   const fallbackHref = promptItem.categorySlug
@@ -71,8 +138,11 @@ export default function CallFollowupPrompt() {
     ? `/search?q=${encodeURIComponent(promptItem.category)}`
     : "/search";
 
+  const nextCleanPhone = nextWorker ? cleanIndianPhone(nextWorker.phone) : "";
+  const nextFirstName = nextWorker ? nextWorker.fullName.split(" ")[0] : "";
+
   return (
-    <div className="fixed bottom-22 md:bottom-6 right-4 left-4 sm:left-auto sm:w-[360px] z-[110] animate-toast-in">
+    <div className="fixed bottom-22 md:bottom-6 right-4 left-4 sm:left-auto sm:w-[376px] z-[110] animate-toast-in">
       <div className="bg-[#0F172A] text-white rounded-2xl border border-white/15 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.34)]">
         {sortedAck ? (
           <div className="flex items-center gap-2.5 text-xs font-bold text-emerald-300 py-1">
@@ -97,7 +167,11 @@ export default function CallFollowupPrompt() {
                       : `Did ${promptItem.workerName} answer?`}
                   </p>
                   <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
-                    {lang === "te"
+                    {nextWorker
+                      ? lang === "te"
+                        ? `బిజీగా ఉంటే ${nextFirstName} కి నేరుగా కాల్ చేయండి.`
+                        : `No answer? Call ${nextFirstName} next in 1 tap.`
+                      : lang === "te"
                       ? "బిజీగా ఉంటే ఒక్క ట్యాప్‌తో మరొకరిని చూడండి."
                       : "If busy or unreachable, switch to another local in 1 tap."}
                   </p>
@@ -113,24 +187,56 @@ export default function CallFollowupPrompt() {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handlePositive}
-                className="h-9 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 tap-spring"
-              >
-                <IconCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>{lang === "te" ? "అవును, మాట్లాడాను" : "Yes, Connected"}</span>
-              </button>
+            {nextWorker && nextCleanPhone ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePositive}
+                  className="h-9 px-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 tap-spring shrink-0"
+                >
+                  <IconCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{lang === "te" ? "మాట్లాడాను" : "Connected"}</span>
+                </button>
 
-              <Link
-                href={fallbackHref}
-                onClick={dismiss}
-                className="h-9 bg-[#EA580C] hover:bg-[#C2410C] text-white rounded-xl text-xs font-bold flex items-center justify-center tap-spring"
-              >
-                {lang === "te" ? "మరొకరిని చూడండి →" : "See Another →"}
-              </Link>
-            </div>
+                <a
+                  href={`tel:${nextCleanPhone}`}
+                  onClick={handleCallNext}
+                  className="flex-1 h-9 bg-[#EA580C] hover:bg-[#C2410C] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 tap-spring truncate px-2"
+                >
+                  <IconPhone className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    {lang === "te" ? `${nextFirstName} కి కాల్` : `Call ${nextFirstName}`}
+                  </span>
+                </a>
+
+                <Link
+                  href={fallbackHref}
+                  onClick={dismiss}
+                  className="h-9 px-2.5 bg-white/10 hover:bg-white/20 text-slate-200 rounded-xl text-[11px] font-bold flex items-center justify-center shrink-0 tap-spring"
+                >
+                  {lang === "te" ? "అందరూ" : "All →"}
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handlePositive}
+                  className="h-9 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 tap-spring"
+                >
+                  <IconCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{lang === "te" ? "అవును, మాట్లాడాను" : "Yes, Connected"}</span>
+                </button>
+
+                <Link
+                  href={fallbackHref}
+                  onClick={dismiss}
+                  className="h-9 bg-[#EA580C] hover:bg-[#C2410C] text-white rounded-xl text-xs font-bold flex items-center justify-center tap-spring"
+                >
+                  {lang === "te" ? "మరొకరిని చూడండి →" : "See Another →"}
+                </Link>
+              </div>
+            )}
           </div>
         )}
       </div>

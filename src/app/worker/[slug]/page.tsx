@@ -21,9 +21,12 @@ import {
   IconClock,
   IconFlame,
   IconGlobe,
+  IconPhone,
   IconPin,
   IconShieldCheck,
+  IconUsers,
 } from "@/components/Icons";
+import { formatIndianPhone } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +80,7 @@ export default async function WorkerProfilePage({
     data.localityId
   );
   const skills = data.skills.map((ws) => ws.skill.nameEnglish);
-  const { visitingCharge, availability, timings, cleanBio } = parseWorkerBio(data.bio);
+  const { visitingCharge, availability, timings, partner, vouchNote, cleanBio } = parseWorkerBio(data.bio);
   const about =
     cleanBio ||
     "Experienced and reliable worker available in Sircilla. Call or WhatsApp directly for availability and rates.";
@@ -252,7 +255,7 @@ export default async function WorkerProfilePage({
             About · గురించి
           </h3>
           <p className="text-sm text-[#334155] leading-relaxed whitespace-pre-line">{about}</p>
-          {(timings || languages.length > 0) && (
+          {(timings || languages.length > 0 || vouchNote) && (
             <div className="pt-2 border-t border-[#F3EFE8] flex flex-wrap items-center gap-2 text-xs">
               {timings && (
                 <span className="inline-flex items-center gap-1.5 bg-[#FBF9F5] border border-[#E8E3DA] px-3 py-1.5 rounded-xl font-bold text-[#0F172A]">
@@ -268,9 +271,57 @@ export default async function WorkerProfilePage({
                   Speaks {l}
                 </span>
               ))}
+              {vouchNote && (
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold border ${
+                    data.communityVerified
+                      ? "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
+                      : "bg-[#FBF9F5] text-[#334155] border-[#E8E3DA]"
+                  }`}
+                >
+                  <IconShieldCheck
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      data.communityVerified ? "text-[#059669]" : "text-[#64748B]"
+                    }`}
+                  />
+                  <span>
+                    {data.communityVerified ? "Vouched by " : "Local Ref: "}
+                    {vouchNote}
+                  </span>
+                </span>
+              )}
             </div>
           )}
         </div>
+
+        {/* Linked Helper / Partner Card */}
+        {partner && (
+          <div className="bg-white rounded-2xl border border-[#E8E3DA] p-4 shadow-xs flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-10 h-10 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] text-[#EA580C] flex items-center justify-center shrink-0">
+                <IconUsers className="w-5 h-5" />
+              </span>
+              <div className="min-w-0">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] block">
+                  Regular Helper / Partner
+                </span>
+                <p className="text-sm font-extrabold text-[#0F172A] truncate">
+                  {partner.name}
+                </p>
+                <p className="text-[11px] font-mono text-[#64748B]">
+                  +91 {formatIndianPhone(partner.phone)}
+                </p>
+              </div>
+            </div>
+            <a
+              href={`tel:${partner.phone}`}
+              className="shrink-0 h-9 px-3.5 bg-[#0F172A] hover:bg-[#1E293B] text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 tap-spring"
+            >
+              <IconPhone className="w-3.5 h-3.5" />
+              <span>Call</span>
+            </a>
+          </div>
+        )}
 
         {/* Skills */}
         {skills.length > 0 && (

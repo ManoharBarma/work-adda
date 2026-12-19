@@ -7,6 +7,7 @@ import {
   PUBLIC_WORKER_SELECT,
   searchApprovedWorkers,
 } from "@/lib/publicDirectory";
+import { parseWorkerBio } from "@/lib/workerBio";
 import { PublicWorkerItem, sortPublicWorkers } from "@/lib/workerQueries";
 
 export const dynamic = "force-dynamic";
@@ -33,12 +34,12 @@ export async function GET(req: Request) {
       return NextResponse.json({
         success: true,
         categories: data.categories,
-        featuredWorkers: data.featuredWorkers,
+        featuredWorkers: data.featuredWorkers.map(stripInlineAvatar),
         totalApprovedWorkers: data.totalApprovedWorkers,
       });
     }
 
-    if (mode === "quick_match" && categorySlug) {
+    if (mode === "poster") {
       const localityFilter = localityId
         ? {
             OR: [
@@ -55,6 +56,140 @@ export async function GET(req: Request) {
       const candidates = await prisma.worker.findMany({
         where: {
           status: "APPROVED",
+          ...localityFilter,
+        },
+        select: {
+          id: true,
+          slug: true,
+          fullName: true,
+          phone: true,
+          bio: true,
+          mobileVerified: true,
+          communityVerified: true,
+          experienceYears: true,
+          profileViews: true,
+          callClicks: true,
+          whatsappClicks: true,
+          localityId: true,
+          locality: { select: { id: true, nameEnglish: true, nameTelugu: true } },
+          categories: {
+            select: {
+              id: true,
+              slug: true,
+              nameEnglish: true,
+              nameTelugu: true,
+              icon: true,
+            },
+          },
+          workPhotos: { select: { id: true } },
+        },
+        take: 100,
+      });
+
+      const ranked = sortPublicWorkers(
+        candidates as unknown as PublicWorkerItem[],
+        "recommended",
+        localityId
+      );
+
+      // Prefer 1 top available worker per trade, up to 10 essential trades
+      const prioritySlugs = [
+        "electrician",
+        "plumber",
+        "powerloom-mechanic",
+        "ac-technician",
+        "bike-mechanic",
+        "motor-mechanic",
+        "carpenter",
+        "painter",
+        "mason",
+        "welder",
+        "appliance-repair",
+        "driver",
+        "cleaning",
+      ];
+
+      const picked: {
+        categorySlug: string;
+        categoryName: string;
+        categoryTelugu: string;
+        icon: string;
+        workerName: string;
+        phone: string;
+        localityName: string;
+        verified: boolean;
+      }[] = [];
+      const seenCategories = new Set<string>();
+
+      for (const slug of prioritySlugs) {
+        if (picked.length >= 10) break;
+        const match = ranked.find(
+          (w) =>
+            w.categories?.some((c) => c.slug === slug) &&
+            parseWorkerBio(w.bio).availability !== "busy"
+        ) || ranked.find((w) => w.categories?.some((c) => c.slug === slug));
+        if (!match) continue;
+        const cat = match.categories?.find((c) => c.slug === slug);
+        if (!cat || seenCategories.has(cat.slug)) continue;
+        seenCategories.add(cat.slug);
+        picked.push({
+          categorySlug: cat.slug,
+          categoryName: cat.nameEnglish,
+          categoryTelugu: cat.nameTelugu,
+          icon: cat.icon,
+          workerName: match.fullName,
+          phone: match.phone,
+          localityName: match.locality?.nameEnglish || "Sircilla",
+          verified: Boolean(match.mobileVerified),
+        });
+      }
+
+      // Fill any remaining slots with other trades if fewer than 10 matched
+      if (picked.length < 10) {
+        for (const w of ranked) {
+          if (picked.length >= 10) break;
+          const cat = w.categories?.[0];
+          if (!cat || seenCategories.has(cat.slug)) continue;
+          seenCategories.add(cat.slug);
+          picked.push({
+            categorySlug: cat.slug,
+            categoryName: cat.nameEnglish,
+            categoryTelugu: cat.nameTelugu,
+            icon: cat.icon,
+            workerName: w.fullName,
+            phone: w.phone,
+            localityName: w.locality?.nameEnglish || "Sircilla",
+            verified: Boolean(w.mobileVerified),
+          });
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        entries: picked,
+        totalWorkers: candidates.length,
+      });
+    }
+
+    if (mode === "quick_match" && categorySlug) {
+      const excludeId = (searchParams.get("excludeId") || "").trim() || undefined;
+      const localityFilter = localityId
+        ? {
+            OR: [
+              { localityId },
+              {
+                locality: {
+                  nameEnglish: { equals: ALL_SIRCILLA_NAME_EN, mode: "insensitive" as const },
+                },
+              },
+            ],
+          }
+        : {};
+
+      const candidates = await prisma.worker.findMany({
+        where: {
+          status: "APPROVED",
+          ...(excludeId ? { id: { not: excludeId } } : {}),
           categories: { some: { slug: categorySlug } },
           ...localityFilter,
         },

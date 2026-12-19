@@ -25,11 +25,13 @@ import QuickSearchChips from "@/components/QuickSearchChips";
 import WorkerCard, { WorkerCardData } from "@/components/WorkerCard";
 import WorkerPreviewSheet from "@/components/WorkerPreviewSheet";
 import JobBriefSheet from "@/components/JobBriefSheet";
+import ColonyPosterSheet from "@/components/ColonyPosterSheet";
 import { SavedNavBadge } from "@/components/SaveWorkerButton";
 import {
   IconBriefcase,
   IconCheck,
   IconChevronDown,
+  IconDownload,
   IconPhone,
   IconPin,
   IconShieldCheck,
@@ -61,6 +63,7 @@ export default function HomeClient({
 
   const [previewWorker, setPreviewWorker] = useState<WorkerCardData | null>(null);
   const [jobBriefOpen, setJobBriefOpen] = useState(false);
+  const [posterOpen, setPosterOpen] = useState(false);
   const [recentWorkers, setRecentWorkers] = useState<RecentWorkerEntry[]>([]);
 
   const areaRef = useRef<HTMLDivElement>(null);
@@ -366,20 +369,29 @@ export default function HomeClient({
               {/* Search Omnibar */}
               <OmniSearchBar localityId={selectedAreaId} variant="hero" />
 
-              {/* Quick Job Brief Trigger + Trust Badges */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              {/* Quick Job Brief & Area Poster Triggers */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => setJobBriefOpen(true)}
                   className="inline-flex items-center gap-2 bg-[#EA580C]/20 hover:bg-[#EA580C]/30 text-[#FED7AA] border border-[#EA580C]/40 px-3.5 py-2 rounded-xl text-xs font-bold tap-spring"
                 >
                   <IconSparkles className="w-3.5 h-3.5 text-[#FB923C]" />
-                  <span>{lang === "te" ? "జాబ్ నోట్ తయారు చేయండి" : "Need help fast? Quick Job Brief"}</span>
+                  <span>{lang === "te" ? "జాబ్ నోట్ తయారు చేయండి" : "Quick Job Brief"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPosterOpen(true)}
+                  className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/15 px-3.5 py-2 rounded-xl text-xs font-bold tap-spring"
+                >
+                  <IconDownload className="w-3.5 h-3.5 text-emerald-300" />
+                  <span>{lang === "te" ? "కాలనీ పోస్టర్" : "Area Poster"}</span>
                 </button>
 
                 <span className="inline-flex items-center gap-1.5 text-xs text-slate-300 font-medium">
                   <IconShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span>0% Commission · Direct Call</span>
+                  <span>0% Commission</span>
                 </span>
               </div>
             </div>
@@ -632,6 +644,12 @@ export default function HomeClient({
         categories={categories}
         localities={localities}
         initialLocalityId={selectedAreaId}
+      />
+      <ColonyPosterSheet
+        open={posterOpen}
+        onClose={() => setPosterOpen(false)}
+        localityId={selectedAreaId || undefined}
+        localityLabel={activeAreaLabel}
       />
     </main>
   );

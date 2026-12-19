@@ -8,6 +8,7 @@ export interface ContactAttemptPayload {
   category?: string;
   categorySlug?: string;
   locality?: string;
+  localityId?: string;
   channel: "CALL" | "WHATSAPP";
   timestamp?: number;
 }

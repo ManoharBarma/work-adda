@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { sanitizeImageUrl, sanitizeWorkPhotos } from "@/lib/imageValidation";
-import { composeWorkerBio } from "@/lib/workerBio";
+import { composeWorkerBio, parseWorkerBio } from "@/lib/workerBio";
 import {
   ALL_SIRCILLA_NAME_EN,
   isAllSircillaLocality,
@@ -99,7 +99,18 @@ export async function updateWorkerAdmin(id: string, formData: FormData) {
   const whatsappPhone = rawWhatsapp ? cleanIndianPhone(rawWhatsapp) : phone;
   const rawBio = (formData.get("bio") as string) || null;
   const visitingCharge = (formData.get("visitingCharge") as string) || null;
-  const bio = composeWorkerBio(rawBio, visitingCharge);
+  const existingMeta = await prisma.worker.findUnique({
+    where: { id },
+    select: { bio: true },
+  });
+  const parsedExisting = parseWorkerBio(existingMeta?.bio);
+  const bio = composeWorkerBio(rawBio, visitingCharge, {
+    availability: parsedExisting.availability,
+    timings: parsedExisting.timings,
+    partnerName: parsedExisting.partner?.name ?? "",
+    partnerPhone: parsedExisting.partner?.phone ?? "",
+    vouchNote: parsedExisting.vouchNote ?? "",
+  });
   const profilePhotoUrl = sanitizeImageUrl(formData.get("profilePhotoUrl") as string | null);
   const workPhotos = sanitizeWorkPhotos(formData.getAll("workPhotos"));
 
